@@ -134,7 +134,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
 
         <h1 className="mt-0.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
-          Ingreso de Operadores
+          Login de ingreso
         </h1>
       </div>
 
