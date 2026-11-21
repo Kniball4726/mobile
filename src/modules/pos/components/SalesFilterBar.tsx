@@ -1,0 +1,115 @@
+import React from 'react';
+import { FileSpreadsheet, RefreshCw, UserCheck } from 'lucide-react';
+import { UserRecord } from '../../../types/domain.types';
+
+interface SalesFilterBarProps {
+  isAdminOrMaster: boolean;
+  sellers: UserRecord[];
+  selectedCashierId: string;
+  onSelectCashier: (id: string) => void;
+  activeRegisterOnly: boolean;
+  onChangeActiveRegisterOnly: (val: boolean) => void;
+  searchQuery: string;
+  onSearchChange: (val: string) => void;
+  loading: boolean;
+  onRefresh: () => void;
+  onExportCsv: () => void;
+}
+
+export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
+  isAdminOrMaster,
+  sellers,
+  selectedCashierId,
+  onSelectCashier,
+  activeRegisterOnly,
+  onChangeActiveRegisterOnly,
+  searchQuery,
+  onSearchChange,
+  loading,
+  onRefresh,
+  onExportCsv,
+}) => {
+  return (
+    <div className="justi-filter-bar flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-sm">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {isAdminOrMaster && (
+          <label className="flex flex-col sm:flex-row sm:items-center gap-1 w-full sm:w-auto">
+            <span className="font-bold flex items-center gap-1">
+              <UserCheck className="h-3.5 w-3.5" />
+              Filtrar por Vendedor:
+            </span>
+            <select
+              value={selectedCashierId}
+              onChange={(e) => onSelectCashier(e.target.value)}
+              className="rounded border border-slate-400 bg-white px-2 py-1 text-xs font-bold text-[#1B5E91]"
+            >
+              <option value="">(Todos los Vendedores)</option>
+              {sellers.map((s) => (
+                <option key={s._id} value={s._id}>
+                  {s.fullName} — Sucursal: {s.branch || 'LOCALES'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <div className="inline-flex rounded border border-slate-400 bg-white p-0.5 text-xs shadow-xs">
+          <button
+            type="button"
+            onClick={() => onChangeActiveRegisterOnly(true)}
+            className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+              activeRegisterOnly
+                ? 'bg-[#1B5E91] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Caja Activa (Turno)
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeActiveRegisterOnly(false)}
+            className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+              !activeRegisterOnly
+                ? 'bg-[#1B5E91] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Historial Completo
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+          <span className="font-semibold">Buscar:</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Nº Comprobante, vendedor o cliente..."
+            className="w-full sm:w-64 rounded border border-slate-400 bg-white px-2.5 py-1 text-xs text-slate-900"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="justi-btn-primary py-1.5 px-3"
+        >
+          <RefreshCw
+            className={`mr-1 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
+          />
+          Actualizar
+        </button>
+        <button
+          type="button"
+          onClick={onExportCsv}
+          className="justi-btn-primary py-1.5 px-3 font-bold"
+        >
+          <FileSpreadsheet className="mr-1 h-3.5 w-3.5" />
+          Exportar Excel
+        </button>
+      </div>
+    </div>
+  );
+};

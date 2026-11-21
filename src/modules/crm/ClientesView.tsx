@@ -2,10 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { JustiFooter } from '../../components/JustiFooter';
 import { CrmApi } from '../../services/api.service';
 import { BranchType, CustomerItem } from '../../types/domain.types';
+import { downloadCsv } from '../../utils/csv';
+import { getErrorMessage } from '../../utils/error-handler';
 import { CustomerFilterBar } from './components/CustomerFilterBar';
 import { CustomerList } from './components/CustomerList';
 import { CustomerModal } from './components/CustomerModal';
 import { CrmReportModal } from './CrmReportModal';
+import { getCustomerInternalNumber } from './utils/customer-helpers';
 
 interface ClientesViewProps {
   token: string;
@@ -52,9 +55,7 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
       );
       setCustomers(list);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : 'Error al consultar clientes CRM',
-      );
+      setError(getErrorMessage(err, 'Error al consultar clientes CRM'));
     } finally {
       setLoading(false);
     }
@@ -114,43 +115,35 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
       setIsModalOpen(false);
       await loadCustomers();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : 'No se pudo guardar el cliente.',
-      );
+      setError(getErrorMessage(err, 'No se pudo guardar el cliente.'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleExportCsv = () => {
-    const headers = [
-      'Nro_Interno',
-      'Cliente',
-      'Email',
-      'Descuento_CRM_%',
-      'Estado_Descuento',
-      'Fecha_Hora_Asignacion',
-      'Sucursal',
-    ];
-    const rows = customers.map((c, idx) => [
-      2500 + idx,
-      `"${c.fullName.replace(/"/g, '""')}"`,
-      c.email,
-      c.activeDiscount?.percentage ?? 0,
-      c.activeDiscount?.isAvailable ? 'DISPONIBLE' : 'CONSUMIDO',
-      c.activeDiscount?.assignedAt || c.createdAt,
-      c.branch || userBranch,
-    ]);
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'clientes_crm_justi.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsv({
+      filename: 'clientes_crm_justi.csv',
+      headers: [
+        'Nro_Interno',
+        'Cliente',
+        'Email',
+        'Descuento_CRM_%',
+        'Estado_Descuento',
+        'Fecha_Hora_Asignacion',
+        'Sucursal',
+      ],
+      rows: customers.map((c, idx) => [
+        getCustomerInternalNumber(idx, 2500),
+        c.fullName,
+        c.email,
+        c.activeDiscount?.percentage ?? 0,
+        c.activeDiscount?.isAvailable ? 'DISPONIBLE' : 'CONSUMIDO',
+        c.activeDiscount?.assignedAt || c.createdAt,
+        c.branch || userBranch,
+      ]),
+      delimiter: ',',
+    });
   };
 
   const visibleCustomers = customers.slice(0, pageSize);
@@ -163,7 +156,6 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         {error && <div className="justi-alert-error">{error}</div>}
         {successMsg && <div className="justi-alert-success">{successMsg}</div>}
 
-        {/* Barra de Filtros */}
         <CustomerFilterBar
           userBranch={userBranch}
           selectedBranch={selectedBranch}
@@ -176,7 +168,6 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
           onExportCsv={handleExportCsv}
         />
 
-        {/* Listado de Clientes (Móvil y Escritorio) */}
         <CustomerList
           customers={customers}
           visibleCustomers={visibleCustomers}
@@ -200,7 +191,6 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         onClose={() => setIsReportOpen(false)}
       />
 
-      {/* Modal Creación / Edición Descuento CRM */}
       <CustomerModal
         isOpen={isModalOpen}
         editingCustomer={editingCustomer}

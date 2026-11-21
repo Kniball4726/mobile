@@ -1,4 +1,4 @@
-import { CartItem, CustomerItem } from '../../types/domain.types';
+import { CustomerItem } from '../../types/domain.types';
 import { SalesApi } from '../api.service';
 
 export const OFFLINE_QUEUE_STORAGE_KEY = 'justi_offline_sales_queue';

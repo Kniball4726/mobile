@@ -2,6 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { FileText, Printer, FileSpreadsheet, X } from 'lucide-react';
 import { CustomerItem } from '../../types/domain.types';
 import { useBranding } from '../../context/BrandingContext';
+import { downloadCsv } from '../../utils/csv';
+import {
+  formatCustomerCaptureDate,
+  getCustomerCaptureDate,
+  getCustomerDiscountStatusLabel,
+} from './utils/customer-helpers';
 
 interface CrmReportModalProps {
   isOpen: boolean;
@@ -10,16 +16,6 @@ interface CrmReportModalProps {
 }
 
 type SortOrder = 'DESC' | 'ASC';
-
-const captureDate = (c: CustomerItem): Date =>
-  new Date(c.activeDiscount?.assignedAt || c.createdAt);
-
-const statusLabel = (c: CustomerItem): string => {
-  if (c.activeDiscount?.isAvailable && c.activeDiscount.percentage > 0) {
-    return 'DISPONIBLE';
-  }
-  return c.activeDiscount?.consumedInSaleNumber ? 'CONSUMIDO' : 'SIN DESCUENTO';
-};
 
 /**
  * Informe de clientes capturados por el rol CRM, ordenado por fecha/hora de carga.
@@ -40,18 +36,24 @@ export const CrmReportModal: React.FC<CrmReportModalProps> = ({
     const to = toDate ? new Date(`${toDate}T23:59:59`) : null;
     return customers
       .filter((c) => {
-        const d = captureDate(c);
+        const d = getCustomerCaptureDate(c);
         return (!from || d >= from) && (!to || d <= to);
       })
       .sort((a, b) => {
-        const diff = captureDate(a).getTime() - captureDate(b).getTime();
+        const diff =
+          getCustomerCaptureDate(a).getTime() -
+          getCustomerCaptureDate(b).getTime();
         return order === 'ASC' ? diff : -diff;
       });
   }, [customers, order, fromDate, toDate]);
 
   const summary = useMemo(() => {
-    const available = rows.filter((c) => statusLabel(c) === 'DISPONIBLE');
-    const consumed = rows.filter((c) => statusLabel(c) === 'CONSUMIDO');
+    const available = rows.filter(
+      (c) => getCustomerDiscountStatusLabel(c) === 'DISPONIBLE',
+    );
+    const consumed = rows.filter(
+      (c) => getCustomerDiscountStatusLabel(c) === 'CONSUMIDO',
+    );
     const avg =
       available.length > 0
         ? available.reduce((acc, c) => acc + c.activeDiscount.percentage, 0) /
@@ -68,49 +70,39 @@ export const CrmReportModal: React.FC<CrmReportModalProps> = ({
   if (!isOpen) return null;
 
   const handleExportCsv = () => {
-    const titleLines = [
-      `INFORME DE CLIENTES CRM — ${(branding.companyName || 'SISTEMA CRM').toUpperCase()}`,
-      `Fecha de Generación: ${new Date().toLocaleString('es-AR')}`,
-      '',
-    ];
-    const headers = [
-      'Nro',
-      'Fecha_Hora_Carga',
-      'Cliente',
-      'Email',
-      'Descuento_%',
-      'Estado',
-      'Consumido_En',
-      'Fecha_Consumo',
-    ];
-    const lines = rows.map((c, i) =>
-      [
+    downloadCsv({
+      filename: `informe_clientes_ultra_tech_${new Date().toISOString().slice(0, 10)}.csv`,
+      preambleRows: [
+        [
+          `INFORME DE CLIENTES CRM — ${(branding.companyName || 'SISTEMA CRM').toUpperCase()}`,
+        ],
+        [`Fecha de Generación: ${new Date().toLocaleString('es-AR')}`],
+        [],
+      ],
+      headers: [
+        'Nro',
+        'Fecha_Hora_Carga',
+        'Cliente',
+        'Email',
+        'Descuento_%',
+        'Estado',
+        'Consumido_En',
+        'Fecha_Consumo',
+      ],
+      rows: rows.map((c, i) => [
         i + 1,
-        captureDate(c).toLocaleString('es-AR'),
-        `"${c.fullName.replace(/"/g, '""')}"`,
+        formatCustomerCaptureDate(c),
+        c.fullName,
         c.email,
         c.activeDiscount?.percentage ?? 0,
-        statusLabel(c),
+        getCustomerDiscountStatusLabel(c),
         c.activeDiscount?.consumedInSaleNumber || '',
         c.activeDiscount?.consumedAt
           ? new Date(c.activeDiscount.consumedAt).toLocaleString('es-AR')
           : '',
-      ].join(';'),
-    );
-    const blob = new Blob(
-      ['\uFEFF' + [...titleLines, headers.join(';'), ...lines].join('\n')],
-      {
-        type: 'text/csv;charset=utf-8',
-      },
-    );
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `informe_clientes_ultra_tech_${new Date()
-      .toISOString()
-      .slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+      ]),
+      delimiter: ';',
+    });
   };
 
   return (
@@ -200,11 +192,11 @@ export const CrmReportModal: React.FC<CrmReportModalProps> = ({
                   {rows.map((c, i) => (
                     <tr key={c._id} className={i % 2 === 0 ? 'justi-table-row-even' : 'justi-table-row-odd'}>
                       <td className="p-1.5 font-mono">{i + 1}</td>
-                      <td className="p-1.5 whitespace-nowrap">{captureDate(c).toLocaleString('es-AR')}</td>
+                      <td className="p-1.5 whitespace-nowrap">{formatCustomerCaptureDate(c)}</td>
                       <td className="p-1.5 font-semibold">{c.fullName}</td>
                       <td className="p-1.5 break-all">{c.email}</td>
                       <td className="p-1.5 text-center font-bold">{c.activeDiscount?.percentage ?? 0}%</td>
-                      <td className="p-1.5 font-bold">{statusLabel(c)}</td>
+                      <td className="p-1.5 font-bold">{getCustomerDiscountStatusLabel(c)}</td>
                       <td className="p-1.5 font-mono">{c.activeDiscount?.consumedInSaleNumber || '-'}</td>
                     </tr>
                   ))}
