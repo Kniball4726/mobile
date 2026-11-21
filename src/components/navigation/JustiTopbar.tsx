@@ -196,18 +196,20 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
 
             {/* Acceso Rápido Horizontal Desktop (>= md) */}
             <div className="hidden md:flex items-center gap-1 ml-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenMenu(null);
-                  onNavigate('BIENVENIDO');
-                }}
-                className={`justi-nav-pill text-xs px-2.5 ${
-                  activeScreen === 'BIENVENIDO' ? 'justi-nav-pill-active' : ''
-                }`}
-              >
-                Inicio
-              </button>
+              {!isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    onNavigate('BIENVENIDO');
+                  }}
+                  className={`justi-nav-pill text-xs px-2.5 ${
+                    activeScreen === 'BIENVENIDO' ? 'justi-nav-pill-active' : ''
+                  }`}
+                >
+                  Inicio
+                </button>
+              )}
 
               {isMaster ? (
                 <>

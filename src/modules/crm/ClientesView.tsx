@@ -156,7 +156,7 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
   const visibleCustomers = customers.slice(0, pageSize);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-16 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
       <div className="justi-title-strip">Clientes</div>
 
       <div className="p-2 sm:p-4 space-y-2.5 flex-1 max-w-[1440px] w-full mx-auto">

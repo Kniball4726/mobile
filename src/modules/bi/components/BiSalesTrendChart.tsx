@@ -13,7 +13,7 @@ export const BiSalesTrendChart: React.FC<BiSalesTrendChartProps> = ({ data }) =>
   const maxDaily = Math.max(...dailyTrend.map((d) => d.totalPesos), 100);
   const chartHeight = 160;
   const barWidth = 28;
-  const gap = 16;
+  const gap = 24;
   const totalWidth = Math.max(dailyTrend.length * (barWidth + gap) + 40, 360);
 
   return (
@@ -44,8 +44,8 @@ export const BiSalesTrendChart: React.FC<BiSalesTrendChartProps> = ({ data }) =>
         ) : (
           <div className="overflow-x-auto pb-2">
             <svg
-              viewBox={`0 0 ${totalWidth} ${chartHeight + 50}`}
-              className="w-full h-48 select-none"
+              viewBox={`0 0 ${totalWidth} ${chartHeight + 58}`}
+              className="w-full h-52 select-none"
               style={{ minWidth: `${totalWidth}px` }}
             >
               {/* Líneas de cuadrícula horizontal */}
@@ -129,21 +129,34 @@ export const BiSalesTrendChart: React.FC<BiSalesTrendChartProps> = ({ data }) =>
                       className="fill-[#8B5CF6] transition-all"
                     />
 
-                    {/* Etiqueta del eje X (Día) */}
-                    <text
-                      x={x + barWidth / 2}
-                      y={chartHeight + 28}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontWeight={isHovered ? 'bold' : 'normal'}
-                      className={
-                        isHovered
-                          ? 'fill-[#1B5E91] dark:fill-sky-300 font-bold'
-                          : 'fill-slate-500 dark:fill-slate-400'
-                      }
-                    >
-                      {day.label}
-                    </text>
+                    {/* Etiqueta del eje X (Día en 2 líneas para evitar colisiones) */}
+                    {(() => {
+                      const parts = day.label.trim().split(/\s+/);
+                      const cx = x + barWidth / 2;
+                      return (
+                        <text
+                          x={cx}
+                          y={chartHeight + 25}
+                          textAnchor="middle"
+                          fontSize="9.5"
+                          fontWeight={isHovered ? 'bold' : 'normal'}
+                          className={
+                            isHovered
+                              ? 'fill-[#1B5E91] dark:fill-sky-300 font-bold'
+                              : 'fill-slate-500 dark:fill-slate-400'
+                          }
+                        >
+                          {parts.length > 1 ? (
+                            <>
+                              <tspan x={cx} dy="0">{parts[0]}</tspan>
+                              <tspan x={cx} dy="11">{parts.slice(1).join(' ')}</tspan>
+                            </>
+                          ) : (
+                            day.label
+                          )}
+                        </text>
+                      );
+                    })()}
 
                     {/* Monto total encima de la barra si > 0 */}
                     {day.totalPesos > 0 && (

@@ -236,7 +236,7 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-16 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
       {/* Sub-navegación: si es ADMIN, solo ve Auditoría de Cajas */}
       {canOperateCash ? (
         <div className="bg-[#DCEAF7] border-b border-[#9CC2E5] p-2 sm:px-3 sm:py-1.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-xs">

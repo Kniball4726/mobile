@@ -155,7 +155,7 @@ export const VentasPorUsuarioView: React.FC<VentasPorUsuarioViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-16 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
       <div className="justi-title-strip">
         {isAdminOrMaster
           ? 'Ventas por Usuario (Control de Vendedores)'
@@ -312,6 +312,24 @@ export const VentasPorUsuarioView: React.FC<VentasPorUsuarioViewProps> = ({
                       <span className="font-mono text-xs font-extrabold text-[#1B5E91]">
                         {sale.receiptNumber}
                       </span>
+                      {sale.afipInvoice && (
+                        <div className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300 font-bold">
+                          CAE: {sale.afipInvoice.cae}
+                          {sale.afipInvoice.qrData && (
+                            <>
+                              {' · '}
+                              <a
+                                href={sale.afipInvoice.qrData}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline text-[#1B5E91] dark:text-sky-300"
+                              >
+                                QR
+                              </a>
+                            </>
+                          )}
+                        </div>
+                      )}
                       <p className="text-[11px] text-slate-600">
                         {new Date(sale.createdAt).toLocaleString('es-AR')}
                       </p>
@@ -408,7 +426,25 @@ export const VentasPorUsuarioView: React.FC<VentasPorUsuarioViewProps> = ({
                       }`}
                     >
                       <td className="py-2 px-2.5 font-mono font-bold text-[#1B5E91]">
-                        {sale.receiptNumber}
+                        <div>{sale.receiptNumber}</div>
+                        {sale.afipInvoice && (
+                          <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                            CAE {sale.afipInvoice.cae}
+                            {sale.afipInvoice.qrData && (
+                              <>
+                                {' · '}
+                                <a
+                                  href={sale.afipInvoice.qrData}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline text-[#1B5E91] dark:text-sky-300"
+                                >
+                                  QR
+                                </a>
+                              </>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="py-2 px-2.5 whitespace-nowrap">
                         {new Date(sale.createdAt).toLocaleString('es-AR')}

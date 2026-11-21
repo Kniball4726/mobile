@@ -9,6 +9,7 @@ import {
   UserProfile,
 } from '../../types/domain.types';
 import { SalesApi, TreasuryApi } from '../../services/api.service';
+import { JustiFooter } from '../../components/JustiFooter';
 import { BiKpiCards } from './components/BiKpiCards';
 import { BiSalesTrendChart } from './components/BiSalesTrendChart';
 import { BiPaymentMixChart } from './components/BiPaymentMixChart';
@@ -176,7 +177,7 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
   );
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-16 sm:pb-6 transition-colors">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-6 transition-colors">
       {/* Franja Superior Corporativa */}
       <div className="justi-title-strip flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <div className="flex items-center gap-2">
@@ -607,9 +608,7 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
         )}
       </div>
 
-      <footer className="mt-8 py-3 text-center text-[10px] font-medium text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 transition-colors">
-        Copyright ©2026 JustiMobile™ - Todos y cada uno de los derechos reservados
-      </footer>
+      <JustiFooter className="mt-8" />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import {
   ActiveScreen,
   CashOperationRecord,
@@ -14,18 +14,44 @@ import { CatalogApi, TreasuryApi } from './services/api.service';
 import { JustiTopbar } from './components/navigation/JustiTopbar';
 import { LoginView } from './modules/auth/LoginView';
 import { HomeView } from './modules/home/HomeView';
-import { AdminDashboardView } from './modules/home/AdminDashboardView';
-import { ClientesView } from './modules/crm/ClientesView';
-import { NuevaVentaView } from './modules/pos/NuevaVentaView';
-import { VentasPorUsuarioView } from './modules/pos/VentasPorUsuarioView';
-import { TesoreriaView } from './modules/treasury/TesoreriaView';
-import { MasterControlView } from './modules/master/MasterControlView';
-import { UsuariosView } from './modules/users/UsuariosView';
-import { ProductosView } from './modules/products/ProductosView';
-import { JustiHelpBot } from './components/help-bot/JustiHelpBot';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { useTheme } from './hooks/useTheme';
+
+// Code-splitting: cada pantalla se descarga al visitarla por primera vez.
+const AdminDashboardView = lazy(() =>
+  import('./modules/home/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })),
+);
+const ClientesView = lazy(() =>
+  import('./modules/crm/ClientesView').then((m) => ({ default: m.ClientesView })),
+);
+const NuevaVentaView = lazy(() =>
+  import('./modules/pos/NuevaVentaView').then((m) => ({ default: m.NuevaVentaView })),
+);
+const VentasPorUsuarioView = lazy(() =>
+  import('./modules/pos/VentasPorUsuarioView').then((m) => ({ default: m.VentasPorUsuarioView })),
+);
+const TesoreriaView = lazy(() =>
+  import('./modules/treasury/TesoreriaView').then((m) => ({ default: m.TesoreriaView })),
+);
+const MasterControlView = lazy(() =>
+  import('./modules/master/MasterControlView').then((m) => ({ default: m.MasterControlView })),
+);
+const UsuariosView = lazy(() =>
+  import('./modules/users/UsuariosView').then((m) => ({ default: m.UsuariosView })),
+);
+const ProductosView = lazy(() =>
+  import('./modules/products/ProductosView').then((m) => ({ default: m.ProductosView })),
+);
+const JustiHelpBot = lazy(() =>
+  import('./components/help-bot/JustiHelpBot').then((m) => ({ default: m.JustiHelpBot })),
+);
+
+const ScreenFallback: React.FC = () => (
+  <div className="flex items-center justify-center py-16 text-xs font-semibold text-[#1B5E91] dark:text-sky-300">
+    Cargando…
+  </div>
+);
 
 const CATALOG_CACHE_KEY = 'justi_pos_catalog_cache_v1';
 const REGISTERS_STORAGE_KEY = 'justi_pos_registers_v1';
@@ -359,6 +385,7 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1">
+        <Suspense fallback={<ScreenFallback />}>
         {activeScreen === 'BIENVENIDO' && (
           session.user.role === 'ADMIN' ? (
             <AdminDashboardView
@@ -473,10 +500,13 @@ export const App: React.FC = () => {
               onChangeTab={setMasterTab}
             />
           )}
+        </Suspense>
       </main>
 
       {/* Asistente interactivo por roles JustiBot */}
-      <JustiHelpBot user={session.user} onNavigate={handleNavigate} />
+      <Suspense fallback={null}>
+        <JustiHelpBot user={session.user} onNavigate={handleNavigate} />
+      </Suspense>
     </div>
   );
 };

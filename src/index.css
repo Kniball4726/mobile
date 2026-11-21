@@ -67,11 +67,11 @@
   }
 }
 
-/* Barra de filtros gris-beige (#B7B2A3) - Capturas 5 y 7 */
+/* Barra de filtros azul grisáceo claro institucional con alto contraste en modo claro */
 .justi-filter-bar {
-  background-color: #B7B2A3;
-  border: 1px solid #9E9989;
-  color: #FFFFFF;
+  background-color: #E2ECF5;
+  border: 1px solid #B6CFE6;
+  color: #1E293B;
   padding: 8px 10px;
 }
 
@@ -128,6 +128,13 @@ html.dark,
 
 html:not(.dark) {
   color-scheme: light;
+}
+
+/* Evita flashes mid-transition (texto negro sobre fondo oscuro) al alternar de tema */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Inputs y Selects responsivos (16px en móvil para evitar zoom automático en iOS/Android) */
@@ -357,6 +364,13 @@ html.dark body {
 .dark .justi-table-row-odd {
   background-color: #0F172A;
   color: #E2E8F0;
+}
+
+/* Hover en modo oscuro: evita que `hover:bg-[#D3E7F8]` deje filas claras con texto claro */
+.dark .justi-table-row-even:hover,
+.dark .justi-table-row-odd:hover {
+  background-color: #334155;
+  color: #F8FAFC;
 }
 
 .dark .justi-alert-error {

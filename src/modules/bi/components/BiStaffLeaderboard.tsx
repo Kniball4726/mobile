@@ -16,8 +16,9 @@ export const BiStaffLeaderboard: React.FC<BiStaffLeaderboardProps> = ({ data }) 
           <Trophy className="h-4 w-4 text-amber-300" />
           Rendimiento por Vendedor / Cajero (Leaderboard)
         </span>
-        <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded">
-          {staffLeaderboard.length} operadores
+        <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded shrink-0 whitespace-nowrap">
+          {staffLeaderboard.length}{' '}
+          {staffLeaderboard.length === 1 ? 'operador' : 'operadores'}
         </span>
       </div>
 

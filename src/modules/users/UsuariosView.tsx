@@ -143,7 +143,7 @@ export const UsuariosView: React.FC<UsuariosViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-16 sm:pb-0">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-0">
       <div className="justi-title-strip">
         Operadores y Asignación de Sucursal (LOCALES / CARRERAS)
       </div>
@@ -316,16 +316,16 @@ export const UsuariosView: React.FC<UsuariosViewProps> = ({
 
         {/* Tabla de Operadores y Cambio Rápido de Sucursal Asignada */}
         <div className="border border-[#80AED8] bg-white overflow-x-auto">
-          <div className="justi-section-header flex items-center justify-between">
+          <div className="justi-section-header flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-left sm:text-center">
             <span className="flex items-center gap-1.5">
-              <Building2 className="h-4 w-4" />
+              <Building2 className="h-4 w-4 shrink-0" />
               {currentUserRole === 'MASTER'
                 ? 'Operadores Registrados (Asignación de Sucursal y Empresa)'
                 : 'Operadores Registrados (Asignación de Sucursal)'}
             </span>
             <span className="text-[11px] font-normal flex items-center gap-1">
-              <Lock className="h-3 w-3" />
-              La sucursal elegida aquí queda bloqueada para el Vendedor y el CRM
+              <Lock className="h-3 w-3 shrink-0" />
+              <span>La sucursal elegida aquí queda bloqueada para el Vendedor y el CRM</span>
             </span>
           </div>
 
@@ -360,7 +360,7 @@ export const UsuariosView: React.FC<UsuariosViewProps> = ({
                     <td className="py-2 px-3">
                       <span className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
                         <Building2 className="h-3 w-3 text-amber-600 shrink-0" />
-                        {u.companyName || 'UltraTech Carreras'}
+                        {u.companyName || 'Sin empresa'}
                       </span>
                     </td>
                   )}

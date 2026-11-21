@@ -281,7 +281,7 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-16 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
       <div className="justi-title-strip flex items-center justify-between">
         <span>Gestión de Catálogo y Modificación de Precios</span>
         <span className="text-[11px] font-normal opacity-90 hidden sm:inline">

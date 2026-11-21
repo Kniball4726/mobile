@@ -26,7 +26,7 @@ export const UserMenuDropdown: React.FC<UserMenuDropdownProps> = ({
         onClick={onToggle}
         className="justi-nav-pill text-xs px-2 sm:px-2.5 flex items-center"
       >
-        <span className="max-w-[80px] sm:max-w-none truncate font-bold">
+        <span className="max-w-[125px] sm:max-w-none truncate font-bold">
           {firstName}
         </span>
         <ChevronDown className="ml-1 h-3.5 w-3.5" />

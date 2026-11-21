@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 const THEME_STORAGE_KEY = 'justi_theme_v1';
 
@@ -15,17 +15,31 @@ export function useTheme() {
       return false;
     }
   });
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
+    const root = document.documentElement;
+    if (!isFirstRender.current) {
+      root.classList.add('theme-switching');
+    }
+    isFirstRender.current = false;
+
     if (isDark) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
       localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.style.colorScheme = 'light';
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
       localStorage.setItem(THEME_STORAGE_KEY, 'light');
     }
+
+    // Forzar recálculo inmediato sin animar colores intermedios, luego liberar transiciones
+    void root.offsetHeight;
+    const raf = requestAnimationFrame(() => {
+      root.classList.remove('theme-switching');
+    });
+    return () => cancelAnimationFrame(raf);
   }, [isDark]);
 
   const toggleDarkMode = useCallback(() => {

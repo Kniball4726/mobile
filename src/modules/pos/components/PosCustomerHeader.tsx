@@ -68,7 +68,13 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
             </div>
             <div className="sm:hidden flex items-end justify-end">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-lg font-black text-slate-900 dark:text-slate-100 shadow-sm">
-                {comprobante.includes('Factura B') ? 'B' : 'A'}
+                {comprobante.includes('Factura A')
+                  ? 'A'
+                  : comprobante.includes('Factura C')
+                    ? 'C'
+                    : comprobante.includes('Factura B')
+                      ? 'B'
+                      : 'NV'}
               </span>
             </div>
           </div>
@@ -210,7 +216,13 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
         {/* Columna Central: Letra "A" y Datos Fiscales / Cuenta Corriente */}
         <div className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center text-center px-1">
           <span className="text-3xl font-black text-slate-800 dark:text-slate-100 select-none leading-none mb-1">
-            {comprobante.includes('Factura B') ? 'B' : 'A'}
+            {comprobante.includes('Factura A')
+              ? 'A'
+              : comprobante.includes('Factura C')
+                ? 'C'
+                : comprobante.includes('Factura B')
+                  ? 'B'
+                  : 'NV'}
           </span>
           <div className="text-[10px] leading-tight space-y-0.5 text-slate-600 dark:text-slate-300 font-medium">
             <div>Saldo Cta Cte: <span className="font-bold font-mono">0.00</span></div>
@@ -239,6 +251,8 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
             >
               <option>Nota de Venta</option>
               <option>Factura B</option>
+              <option>Factura C</option>
+              <option>Factura A</option>
               <option>Consumidor Final</option>
             </select>
           </div>

@@ -1,5 +1,6 @@
 import {
   BusinessIntelligenceData,
+  SaleAfipInvoice,
   SalePreviewResponse,
   SaleRecord,
 } from '../../types/domain.types';
@@ -48,6 +49,13 @@ export const SalesApi = {
         amountCents: number;
         reference?: string | null;
       }>;
+      fiscal?: {
+        emitAfip?: boolean;
+        cbteTipoOverride?: number;
+        docTipo?: number;
+        docNro?: string;
+        condicionIva?: string;
+      };
     },
   ): Promise<{
     idempotentReplay: boolean;
@@ -60,8 +68,10 @@ export const SalesApi = {
       taxCents: number;
       totalCents: number;
       changeDueCents: number;
+      afipInvoice?: SaleAfipInvoice | null;
       createdAt: string;
     };
+    afipError?: string;
   }> {
     return request(
       '/sales',
@@ -75,6 +85,26 @@ export const SalesApi = {
           idempotencyKey,
           deviceTimestamp: new Date().toISOString(),
         }),
+      },
+      token,
+    );
+  },
+
+  emitSaleAfipInvoice(
+    token: string,
+    saleId: string,
+    fiscal?: {
+      cbteTipoOverride?: number;
+      docTipo?: number;
+      docNro?: string;
+      condicionIva?: string;
+    },
+  ): Promise<SaleAfipInvoice | null> {
+    return request<SaleAfipInvoice | null>(
+      `/sales/${encodeURIComponent(saleId)}/afip/emit`,
+      {
+        method: 'POST',
+        body: JSON.stringify(fiscal || {}),
       },
       token,
     );

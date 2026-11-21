@@ -13,6 +13,7 @@ import {
   CategoryItem,
   CustomerItem,
   ProductItem,
+  SaleAfipInvoice,
   UserProfile,
 } from '../../types/domain.types';
 import { PosCartTable } from './components/PosCartTable';
@@ -112,13 +113,22 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
   const [generalDiscountInput, setGeneralDiscountInput] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [retryingAfip, setRetryingAfip] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastReceipt, setLastReceipt] = useState<{
+    saleId?: string;
     receiptNumber: string;
     totalPesos: number;
     discountApplied: number;
     cardPlan?: string;
     isOffline?: boolean;
+    afipInvoice?: SaleAfipInvoice | null;
+    afipError?: string | null;
+    fiscalOptions?: {
+      cbteTipoOverride?: number;
+      docNro?: string;
+      condicionIva?: string;
+    };
   } | null>(null);
   const [isMpModalOpen, setIsMpModalOpen] = useState(false);
 
@@ -598,6 +608,20 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
         refParts.push(`Remito: ${remitoNumber}`);
       }
 
+      const cbteTipoOverride = comprobante.includes('Factura A')
+        ? 1
+        : comprobante.includes('Factura C')
+          ? 11
+          : comprobante.includes('Factura B')
+            ? 6
+            : undefined;
+      const docNro = selectedCustomer?.taxId || selectedCustomer?.dni || undefined;
+      const condicionIva = selectedCustomer?.ivaCondition || undefined;
+      const fiscalOptions =
+        cbteTipoOverride || docNro || condicionIva
+          ? { cbteTipoOverride, docNro, condicionIva }
+          : undefined;
+
       const response = await SalesApi.createSale(token, idempotencyKey, {
         items: cart.map((item) => {
           const basePrice =
@@ -628,15 +652,20 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
             reference: refParts.join(' | '),
           },
         ],
+        fiscal: fiscalOptions,
       });
 
       const finalPesos = Number((response.sale.totalCents / 100).toFixed(2));
       setLastReceipt({
+        saleId: response.sale._id,
         receiptNumber: response.sale.receiptNumber,
         totalPesos: finalPesos,
         discountApplied: response.sale.discountPercentageApplied,
         cardPlan: isCardPayment ? selectedCardPlan : undefined,
         isOffline: false,
+        afipInvoice: response.sale.afipInvoice ?? null,
+        afipError: response.afipError ?? null,
+        fiscalOptions,
       });
 
       if (selectedCustomer && response.sale.discountPercentageApplied > 0) {
@@ -756,7 +785,40 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
           </div>
         )}
 
-        <PosReceiptAlert lastReceipt={lastReceipt} />
+        <PosReceiptAlert
+          lastReceipt={lastReceipt}
+          retryingAfip={retryingAfip}
+          onRetryAfip={async () => {
+            if (!lastReceipt?.saleId) return;
+            setRetryingAfip(true);
+            try {
+              const invoice = await SalesApi.emitSaleAfipInvoice(
+                token,
+                lastReceipt.saleId,
+                lastReceipt.fiscalOptions,
+              );
+              setLastReceipt((prev) =>
+                prev
+                  ? { ...prev, afipInvoice: invoice, afipError: null }
+                  : prev,
+              );
+            } catch (err: unknown) {
+              setLastReceipt((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      afipError:
+                        err instanceof Error
+                          ? err.message
+                          : 'No se pudo emitir la factura en AFIP.',
+                    }
+                  : prev,
+              );
+            } finally {
+              setRetryingAfip(false);
+            }
+          }}
+        />
 
         {/* Cabecera del Comprobante */}
         <PosCustomerHeader

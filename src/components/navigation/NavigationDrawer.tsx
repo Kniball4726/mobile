@@ -475,7 +475,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   ) : (
                     <Moon className="h-4 w-4 text-indigo-600" />
                   )}
-                  <span>Modo {isDark ? 'Oscuro' : 'Claro'}</span>
+                  <span>Modo Oscuro</span>
                 </div>
                 <span
                   className={`text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider ${

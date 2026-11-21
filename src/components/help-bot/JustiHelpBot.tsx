@@ -84,7 +84,7 @@ export const JustiHelpBot: React.FC<JustiHelpBotProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-16 right-3 sm:bottom-4 sm:right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1B5E91] to-[#2563EB] text-white px-3.5 py-2.5 shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all select-none group border border-white/20"
+          className="fixed bottom-[66px] right-2.5 sm:bottom-4 sm:right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1B5E91] to-[#2563EB] text-white p-2.5 sm:px-3.5 sm:py-2.5 shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all select-none group border border-white/20"
           title="Abrir Asistente de Ayuda JustiBot"
           aria-label="Asistente de Ayuda JustiBot"
         >
@@ -95,7 +95,7 @@ export const JustiHelpBot: React.FC<JustiHelpBotProps> = ({
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
             </span>
           </div>
-          <span className="text-xs font-bold tracking-wide drop-shadow-xs">
+          <span className="hidden sm:inline text-xs font-bold tracking-wide drop-shadow-xs">
             Ayuda JustiBot
           </span>
         </button>

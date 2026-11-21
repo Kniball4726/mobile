@@ -226,6 +226,18 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export interface SaleAfipInvoice {
+  cae: string;
+  caeVto: string;
+  cbteTipo: number;
+  puntoVenta: number;
+  cbteNumero: number;
+  docTipo: number;
+  docNro: string;
+  qrData: string | null;
+  emitidoAt?: string;
+}
+
 export interface SaleRecord {
   _id: string;
   receiptNumber: string;
@@ -263,6 +275,7 @@ export interface SaleRecord {
     reference: string | null;
   }>;
   status: 'COMPLETED' | 'CANCELLED';
+  afipInvoice?: SaleAfipInvoice | null;
   createdAt: string;
 }
 
