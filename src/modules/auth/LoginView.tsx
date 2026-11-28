@@ -91,6 +91,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
     }
   };
 
+  const isCustomCompanyLogo =
+    branding.companyId &&
+    branding.companyId !== 'default' &&
+    branding.logoUrl &&
+    branding.logoUrl !== '/justi-logo.svg' &&
+    branding.logoUrl !== '/justi-logo.png';
+
+  const loginLogoSrc = isCustomCompanyLogo ? branding.logoUrl : '/justi-login-logo.png';
+
   return (
     <div className="min-h-screen w-full bg-[#E8F2FC] dark:bg-slate-900 flex flex-col relative transition-colors duration-200">
       {onToggleDarkMode && (
@@ -111,9 +120,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
       <div className="w-full bg-[#DCEAF7] dark:bg-slate-800 border-b border-[#C6DDF2] dark:border-slate-700 pt-6 pb-4 px-4 flex flex-col items-center">
         <div className="relative mb-2">
           <img
-            src={branding.logoUrl || '/justi-logo.svg'}
+            src={loginLogoSrc}
             alt={branding.companyName || 'Logo'}
-            className="h-28 w-28 sm:h-32 sm:w-32 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200"
+            className="h-32 w-32 sm:h-36 sm:w-36 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200"
           />
         </div>
 
