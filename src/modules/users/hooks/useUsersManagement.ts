@@ -174,6 +174,32 @@ export function useUsersManagement(
     [token],
   );
 
+  const handleDeleteUser = useCallback(
+    async (userId: string, userName: string, targetRole: UserRole) => {
+      if (targetRole === 'MASTER') {
+        setError('No se puede eliminar un usuario con rol MASTER.');
+        return;
+      }
+      const confirmed = window.confirm(
+        `¿Confirmas la eliminación permanente del operador "${userName}" (${targetRole})? Esta acción borrará su cuenta y no se puede deshacer.`,
+      );
+      if (!confirmed) return;
+
+      setError(null);
+      setSuccess(null);
+      try {
+        await UsersApi.deleteUser(token, userId);
+        setSuccess(
+          `Operador "${userName}" eliminado permanentemente del sistema.`,
+        );
+        await loadUsers();
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, 'Error al eliminar el usuario.'));
+      }
+    },
+    [token, loadUsers],
+  );
+
   return {
     isMaster,
     users,
@@ -201,5 +227,6 @@ export function useUsersManagement(
     handleBranchChange,
     handleToggleUserStatus,
     handleResetUserPassword,
+    handleDeleteUser,
   };
 }

@@ -30,6 +30,7 @@ interface BrandingContextValue {
   loading: boolean;
   setBranding: React.Dispatch<React.SetStateAction<PublicBrandingInfo>>;
   reloadBranding: (companyId?: string) => Promise<void>;
+  resetToDefault: () => void;
 }
 
 const BrandingContext = createContext<BrandingContextValue>({
@@ -37,6 +38,7 @@ const BrandingContext = createContext<BrandingContextValue>({
   loading: false,
   setBranding: () => {},
   reloadBranding: async () => {},
+  resetToDefault: () => {},
 });
 
 export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -53,30 +55,66 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({
   });
   const [loading, setLoading] = useState(false);
 
-  const reloadBranding = useCallback(async (companyId?: string) => {
-    const resolvedCompanyId = companyId ?? (getStoredCompanyId() || undefined);
+  const resetToDefault = useCallback(() => {
     try {
-      setLoading(true);
-      const data = await PublicApi.getBranding(resolvedCompanyId);
-      if (data && data.companyName) {
-        setBranding(data);
-        try {
-          localStorage.setItem('justi_branding_cache', JSON.stringify(data));
-        } catch {}
-      }
-    } catch {
-      // Usar branding por defecto en caso de fallo de red
-    } finally {
-      setLoading(false);
+      localStorage.removeItem('justi_branding_cache');
+    } catch {}
+    setBranding(DEFAULT_BRANDING);
+    if (typeof document !== 'undefined') {
+      document.title = `${DEFAULT_BRANDING.companyName} — Sistema de Gestión POS`;
+      document.documentElement.style.setProperty(
+        '--color-brand-primary',
+        DEFAULT_BRANDING.primaryColor,
+      );
     }
   }, []);
+
+  const reloadBranding = useCallback(
+    async (companyId?: string) => {
+      const resolvedCompanyId =
+        companyId ?? (getStoredCompanyId() || undefined);
+      if (!resolvedCompanyId) {
+        resetToDefault();
+        return;
+      }
+      try {
+        setLoading(true);
+        const data = await PublicApi.getBranding(resolvedCompanyId);
+        if (data && data.companyName) {
+          setBranding(data);
+          try {
+            localStorage.setItem('justi_branding_cache', JSON.stringify(data));
+          } catch {}
+        }
+      } catch {
+        // Usar branding por defecto en caso de fallo de red
+      } finally {
+        setLoading(false);
+      }
+    },
+    [resetToDefault],
+  );
 
   useEffect(() => {
     void reloadBranding();
     return subscribeCompanyChange((nextCompanyId) => {
-      void reloadBranding(nextCompanyId || undefined);
+      if (nextCompanyId) {
+        void reloadBranding(nextCompanyId);
+      } else {
+        resetToDefault();
+      }
     });
-  }, [reloadBranding]);
+  }, [reloadBranding, resetToDefault]);
+
+  // Inyectar color de marca en CSS variable dinámicamente
+  useEffect(() => {
+    if (branding.primaryColor && typeof document !== 'undefined') {
+      document.documentElement.style.setProperty(
+        '--color-brand-primary',
+        branding.primaryColor,
+      );
+    }
+  }, [branding.primaryColor]);
 
   // Actualizar el título de la pestaña del navegador dinámicamente
   useEffect(() => {
@@ -92,6 +130,7 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({
         loading,
         setBranding,
         reloadBranding,
+        resetToDefault,
       }}
     >
       {children}

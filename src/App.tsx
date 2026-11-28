@@ -10,7 +10,7 @@ import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { useTheme } from './hooks/useTheme';
 import { useTreasuryState } from './hooks/useTreasuryState';
 import { LoginView } from './modules/auth/LoginView';
-import { ActiveScreen } from './types/domain.types';
+import { ActiveScreen, LoginResponse } from './types/domain.types';
 import { subscribeCompanyChange } from './utils/tenant-events';
 
 const JustiHelpBot = lazy(() =>
@@ -21,7 +21,7 @@ const JustiHelpBot = lazy(() =>
 
 export const App: React.FC = () => {
   const { isDark, toggleDarkMode } = useTheme();
-  const { reloadBranding } = useBranding();
+  const { reloadBranding, resetToDefault } = useBranding();
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>(() =>
     readScreenFromHash(),
   );
@@ -49,6 +49,18 @@ export const App: React.FC = () => {
     session?.user.role,
   );
 
+  const onLoginSuccessWithBranding = (newSession: LoginResponse) => {
+    if (newSession.user.role !== 'MASTER' && newSession.user.companyId) {
+      void reloadBranding(newSession.user.companyId);
+    }
+    handleLoginSuccess(newSession);
+  };
+
+  const onLogoutWithBranding = () => {
+    resetToDefault();
+    handleLogout();
+  };
+
   // Auto-sincronización de ventas offline al volver la conexión
   useEffect(() => {
     if (isOnline && session?.accessToken && pendingCount > 0) {
@@ -58,7 +70,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (!session) {
-      void reloadBranding();
+      resetToDefault();
       return;
     }
     if (session.user.role !== 'MASTER' && session.user.companyId) {
@@ -75,6 +87,7 @@ export const App: React.FC = () => {
     syncCatalog,
     syncTreasury,
     reloadBranding,
+    resetToDefault,
   ]);
 
   useEffect(() => {
@@ -88,7 +101,7 @@ export const App: React.FC = () => {
   if (!session) {
     return (
       <LoginView
-        onLoginSuccess={handleLoginSuccess}
+        onLoginSuccess={onLoginSuccessWithBranding}
         isDark={isDark}
         onToggleDarkMode={toggleDarkMode}
       />
@@ -107,7 +120,7 @@ export const App: React.FC = () => {
         onToggleDarkMode={toggleDarkMode}
         onTokensUpdated={handleTokensUpdated}
         onNavigate={navigation.handleNavigate}
-        onLogout={handleLogout}
+        onLogout={onLogoutWithBranding}
       />
 
       <main className="flex-1">

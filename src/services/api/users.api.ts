@@ -72,4 +72,17 @@ export const UsersApi = {
       token,
     );
   },
+
+  deleteUser(
+    token: string,
+    userId: string,
+  ): Promise<{ deleted: boolean; id: string; email: string }> {
+    return request<{ deleted: boolean; id: string; email: string }>(
+      `/users/${encodeURIComponent(userId)}`,
+      {
+        method: 'DELETE',
+      },
+      token,
+    );
+  },
 };

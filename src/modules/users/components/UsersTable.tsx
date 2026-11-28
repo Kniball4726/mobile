@@ -1,6 +1,6 @@
 import React from 'react';
-import { Building2, KeyRound, Lock, Power } from 'lucide-react';
-import { BranchType, UserRecord } from '../../../types/domain.types';
+import { Building2, KeyRound, Lock, Power, Trash2 } from 'lucide-react';
+import { BranchType, UserRecord, UserRole } from '../../../types/domain.types';
 
 interface UsersTableProps {
   users: UserRecord[];
@@ -16,6 +16,7 @@ interface UsersTableProps {
     currentActive: boolean,
   ) => void;
   onResetPassword: (userId: string, userName: string) => void;
+  onDeleteUser?: (userId: string, userName: string, role: UserRole) => void;
 }
 
 export const UsersTable: React.FC<UsersTableProps> = ({
@@ -24,6 +25,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
   onBranchChange,
   onToggleStatus,
   onResetPassword,
+  onDeleteUser,
 }) => {
   return (
     <div className="border border-[#80AED8] bg-white overflow-x-auto">
@@ -120,19 +122,34 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       <span>Clave</span>
                     </button>
                     {u.role !== 'MASTER' && (
-                      <button
-                        type="button"
-                        onClick={() => onToggleStatus(u._id, u.fullName, isActive)}
-                        title={isActive ? 'Desactivar usuario' : 'Reactivar usuario'}
-                        className={`px-2 py-1 rounded border font-bold text-[10px] inline-flex items-center gap-1 ${
-                          isActive
-                            ? 'border-red-400 text-red-700 hover:bg-red-50'
-                            : 'border-emerald-500 text-emerald-700 hover:bg-emerald-50'
-                        }`}
-                      >
-                        <Power className="h-3 w-3" />
-                        <span>{isActive ? 'Baja' : 'Activar'}</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onToggleStatus(u._id, u.fullName, isActive)}
+                          title={isActive ? 'Desactivar usuario' : 'Reactivar usuario'}
+                          className={`px-2 py-1 rounded border font-bold text-[10px] inline-flex items-center gap-1 ${
+                            isActive
+                              ? 'border-red-400 text-red-700 hover:bg-red-50'
+                              : 'border-emerald-500 text-emerald-700 hover:bg-emerald-50'
+                          }`}
+                        >
+                          <Power className="h-3 w-3" />
+                          <span>{isActive ? 'Baja' : 'Activar'}</span>
+                        </button>
+                        {onDeleteUser && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onDeleteUser(u._id, u.fullName, u.role)
+                            }
+                            title="Eliminar usuario permanentemente"
+                            className="px-2 py-1 rounded border border-rose-400 text-rose-700 hover:bg-rose-50 font-bold text-[10px] inline-flex items-center gap-1"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            <span>Eliminar</span>
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </td>

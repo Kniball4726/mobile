@@ -54,8 +54,13 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           </span>
         ) : (
           <>
+            {user.companyName && (
+              <span className="rounded bg-sky-200 text-sky-950 dark:bg-sky-800 dark:text-sky-100 px-1.5 py-0.5 font-bold flex items-center gap-1 truncate max-w-[160px]">
+                <Building2 className="h-3 w-3 shrink-0" />
+                <span className="truncate">{user.companyName}</span>
+              </span>
+            )}
             <span className="rounded bg-emerald-400/90 text-slate-900 px-1.5 py-0.5 font-bold flex items-center gap-1">
-              <Building2 className="h-3 w-3" />
               {user.branch || 'LOCALES'}
             </span>
             <span

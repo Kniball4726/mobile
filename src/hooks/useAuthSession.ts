@@ -12,6 +12,7 @@ const LOGOUT_CLEAR_KEYS = [
   'justi_offline_customers_cache',
   'justi_pos_registers_v1',
   'justi_master_active_company',
+  'justi_branding_cache',
 ];
 
 export function useAuthSession(onNavigateScreen: (screen: ActiveScreen) => void) {
