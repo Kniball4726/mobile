@@ -42,4 +42,34 @@ export const UsersApi = {
       token,
     );
   },
+
+  updateStatus(
+    token: string,
+    userId: string,
+    isActive: boolean,
+  ): Promise<UserRecord> {
+    return request<UserRecord>(
+      `/users/${encodeURIComponent(userId)}/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive }),
+      },
+      token,
+    );
+  },
+
+  resetPassword(
+    token: string,
+    userId: string,
+    newPassword: string,
+  ): Promise<{ updated: boolean }> {
+    return request<{ updated: boolean }>(
+      `/users/${encodeURIComponent(userId)}/password`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ newPassword }),
+      },
+      token,
+    );
+  },
 };

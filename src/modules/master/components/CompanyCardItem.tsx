@@ -10,11 +10,13 @@ import { CompanyRecord } from '../../../types/domain.types';
 interface CompanyCardItemProps {
   company: CompanyRecord;
   onToggleStatus: (company: CompanyRecord) => void;
+  onTogglePosPause?: (company: CompanyRecord) => void;
 }
 
 export const CompanyCardItem: React.FC<CompanyCardItemProps> = ({
   company,
   onToggleStatus,
+  onTogglePosPause,
 }) => {
   const isActive = company.status === 'ACTIVE';
 
@@ -80,7 +82,7 @@ export const CompanyCardItem: React.FC<CompanyCardItemProps> = ({
       </div>
 
       {/* Badges de integraciones independientes */}
-      <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+      <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
         <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
           <FileText className="h-3 w-3 text-blue-500" />
           AFIP {company.afipEnabled ? 'OK' : 'Pendiente'}
@@ -91,26 +93,62 @@ export const CompanyCardItem: React.FC<CompanyCardItemProps> = ({
           Mercado Pago {company.mercadoPagoEnabled ? 'OK' : 'Pendiente'}
         </span>
 
-        {!company.isDefault && (
-          <button
-            type="button"
-            onClick={() => onToggleStatus(company)}
-            className="ml-auto text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1 transition"
-            title={isActive ? 'Suspender empresa' : 'Activar empresa'}
+        {company.posPaused && (
+          <span
+            title={company.posPausedReason || 'POS en pausa'}
+            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700"
           >
-            {isActive ? (
-              <>
-                <PauseCircle className="h-3.5 w-3.5 text-amber-500" />
-                <span>Pausar</span>
-              </>
-            ) : (
-              <>
-                <PlayCircle className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Activar</span>
-              </>
-            )}
-          </button>
+            POS Pausado
+          </span>
         )}
+
+        <div className="ml-auto flex items-center gap-2">
+          {onTogglePosPause && (
+            <button
+              type="button"
+              onClick={() => onTogglePosPause(company)}
+              className="text-xs font-semibold text-blue-600 dark:text-sky-400 hover:underline flex items-center gap-1 transition"
+              title={
+                company.posPaused
+                  ? 'Reanudar ventas POS de esta empresa'
+                  : 'Pausar temporalmente POS de esta empresa'
+              }
+            >
+              {company.posPaused ? (
+                <>
+                  <PlayCircle className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>Reanudar POS</span>
+                </>
+              ) : (
+                <>
+                  <PauseCircle className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Pausar POS</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {!company.isDefault && (
+            <button
+              type="button"
+              onClick={() => onToggleStatus(company)}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1 transition"
+              title={isActive ? 'Suspender empresa' : 'Activar empresa'}
+            >
+              {isActive ? (
+                <>
+                  <PauseCircle className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Suspender</span>
+                </>
+              ) : (
+                <>
+                  <PlayCircle className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>Activar</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

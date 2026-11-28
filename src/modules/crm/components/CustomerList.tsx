@@ -8,6 +8,9 @@ interface CustomerListProps {
   visibleCustomers: CustomerItem[];
   pageSize: number;
   setPageSize: (val: number) => void;
+  currentPage: number;
+  hasNextPage: boolean;
+  onPageChange: (nextPage: number) => void;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   loading: boolean;
@@ -22,6 +25,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
   visibleCustomers,
   pageSize,
   setPageSize,
+  currentPage,
+  hasNextPage,
+  onPageChange,
   searchQuery,
   setSearchQuery,
   loading,
@@ -54,7 +60,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Nombre o email del cliente..."
+            placeholder="Nombre, email, DNI o CUIT..."
             className="w-full sm:w-64 rounded border border-slate-300 bg-white px-2.5 py-1.5 sm:py-1 text-sm sm:text-xs text-slate-900 focus:outline-none"
           />
         </div>
@@ -78,20 +84,30 @@ export const CustomerList: React.FC<CustomerListProps> = ({
       />
 
       {/* Barra Inferior de Paginación Azul (#4E8EC2) */}
-      <div className="bg-[#4E8EC2] px-3 py-2 text-white flex flex-wrap items-center justify-between gap-2 text-xs rounded-b-sm">
+      <div className="bg-[#4E8EC2] dark:bg-slate-800 px-3 py-2 text-white flex flex-wrap items-center justify-between gap-2 text-xs rounded-b-sm">
         <span>
-          1 a {visibleCustomers.length} de {customers.length} registros
+          Página {currentPage} · {visibleCustomers.length} de {customers.length} registro(s) cargados
         </span>
         <div className="flex items-center gap-1">
-          <span className="rounded bg-white/20 px-2 py-0.5 text-[11px]">
+          <button
+            type="button"
+            disabled={currentPage <= 1 || loading}
+            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+            className="rounded bg-white/20 px-2 py-0.5 text-[11px] font-semibold hover:bg-white/30 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             Anterior
-          </span>
+          </button>
           <span className="rounded bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#1B5E91]">
-            1
+            {currentPage}
           </span>
-          <span className="rounded bg-white/20 px-2 py-0.5 text-[11px]">
+          <button
+            type="button"
+            disabled={!hasNextPage || loading}
+            onClick={() => onPageChange(currentPage + 1)}
+            className="rounded bg-white/20 px-2 py-0.5 text-[11px] font-semibold hover:bg-white/30 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             Siguiente
-          </span>
+          </button>
         </div>
       </div>
     </>

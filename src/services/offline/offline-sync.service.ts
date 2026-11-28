@@ -1,5 +1,6 @@
 import { CustomerItem } from '../../types/domain.types';
 import { SalesApi } from '../api.service';
+import { idbGet, idbSet } from './indexed-db.store';
 
 export const OFFLINE_QUEUE_STORAGE_KEY = 'justi_offline_sales_queue';
 export const OFFLINE_CUSTOMERS_CACHE_KEY = 'justi_offline_customers_cache';
@@ -23,6 +24,13 @@ export interface OfflineSaleItem {
       amountCents: number;
       reference?: string | null;
     }>;
+    fiscal?: {
+      emitAfip?: boolean;
+      cbteTipoOverride?: number;
+      docTipo?: number;
+      docNro?: string;
+      condicionIva?: string;
+    };
   };
   summary: {
     receiptNumber: string;
@@ -70,7 +78,29 @@ export function isNetworkError(error: unknown): boolean {
   return false;
 }
 
+let syncInFlight: Promise<{ synced: number; failed: number; total: number }> | null = null;
+
 export const OfflineSyncService = {
+  async hydrateFromIndexedDb(): Promise<void> {
+    try {
+      const existingRaw = localStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
+      if (existingRaw && existingRaw !== '[]') return;
+      const stored = await idbGet<OfflineSaleItem[]>(OFFLINE_QUEUE_STORAGE_KEY);
+      if (Array.isArray(stored) && stored.length > 0) {
+        localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(stored));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('justi:offline-queue-changed', {
+              detail: { count: stored.length },
+            }),
+          );
+        }
+      }
+    } catch {
+      // ignore
+    }
+  },
+
   getQueue(): OfflineSaleItem[] {
     try {
       const raw = localStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
@@ -86,13 +116,17 @@ export const OfflineSyncService = {
   },
 
   saveQueue(queue: OfflineSaleItem[]): void {
+    void idbSet(OFFLINE_QUEUE_STORAGE_KEY, queue);
     try {
       localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(queue));
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('justi:offline-queue-changed', { detail: { count: queue.length } }));
       }
     } catch {
-      // Ignorar error de cuota si ocurre
+      // Si localStorage excede cuota, IndexedDB ya respaldó la cola completa
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('justi:offline-queue-changed', { detail: { count: queue.length } }));
+      }
     }
   },
 
@@ -157,7 +191,8 @@ export const OfflineSyncService = {
         (c) =>
           c.fullName.toLowerCase().includes(q) ||
           c.email.toLowerCase().includes(q) ||
-          (c.dni && c.dni.includes(q)),
+          (c.dni && c.dni.toLowerCase().includes(q)) ||
+          (c.taxId && c.taxId.toLowerCase().includes(q)),
       );
     } catch {
       return [];
@@ -168,69 +203,76 @@ export const OfflineSyncService = {
     token: string,
     onProgress?: (synced: number, total: number) => void,
   ): Promise<{ synced: number; failed: number; total: number }> {
-    const queue = this.getQueue();
-    const pendingItems = queue.filter(
-      (item) => item.status === 'PENDING' || item.status === 'FAILED',
-    );
-
-    if (pendingItems.length === 0) {
-      return { synced: 0, failed: 0, total: 0 };
+    // Lock de concurrencia: evita carreras si llegan múltiples eventos `online` simultáneos
+    if (syncInFlight) {
+      return syncInFlight;
     }
 
-    let synced = 0;
-    let failed = 0;
+    syncInFlight = (async () => {
+      const queue = this.getQueue();
+      const pendingItems = queue.filter(
+        (item) => item.status === 'PENDING' || item.status === 'FAILED',
+      );
 
-    for (let i = 0; i < pendingItems.length; i++) {
-      const item = pendingItems[i];
-      this.updateStatus(item.id, 'SYNCING');
+      if (pendingItems.length === 0) {
+        return { synced: 0, failed: 0, total: 0 };
+      }
 
-      try {
-        const response = await SalesApi.createSale(
-          token,
-          item.idempotencyKey,
-          item.payload,
-        );
+      let synced = 0;
+      let failed = 0;
 
-        const officialFolio = response.sale.receiptNumber;
-        this.updateStatus(item.id, 'SYNCED', {
-          syncedReceiptNumber: officialFolio,
-          error: undefined,
-        });
+      for (let i = 0; i < pendingItems.length; i++) {
+        const item = pendingItems[i];
+        this.updateStatus(item.id, 'SYNCING');
 
-        // Opcional: Eliminar los sincronizados para no saturar localStorage
-        this.removeSale(item.id);
-        synced++;
-      } catch (err: unknown) {
-        if (isNetworkError(err)) {
-          // Si falló por red, volver a dejarlo PENDING para reintento posterior
-          this.updateStatus(item.id, 'PENDING', {
-            error: 'Sin conexión a internet. Reintentará automáticamente.',
+        try {
+          const response = await SalesApi.createSale(
+            token,
+            item.idempotencyKey,
+            item.payload,
+          );
+
+          const officialFolio = response.sale.receiptNumber;
+          this.updateStatus(item.id, 'SYNCED', {
+            syncedReceiptNumber: officialFolio,
+            error: undefined,
           });
-          failed++;
-          // Si se perdió la red a mitad de camino, detener el loop para evitar llamadas inútiles
-          break;
-        } else {
-          // Error del servidor (ej. validación)
-          const errorMsg =
-            err instanceof Error ? err.message : 'Error de sincronización';
-          this.updateStatus(item.id, 'FAILED', { error: errorMsg });
-          failed++;
+
+          this.removeSale(item.id);
+          synced++;
+        } catch (err: unknown) {
+          if (isNetworkError(err)) {
+            this.updateStatus(item.id, 'PENDING', {
+              error: 'Sin conexión a internet. Reintentará automáticamente.',
+            });
+            failed++;
+            break;
+          } else {
+            const errorMsg =
+              err instanceof Error ? err.message : 'Error de sincronización';
+            this.updateStatus(item.id, 'FAILED', { error: errorMsg });
+            failed++;
+          }
+        }
+
+        if (onProgress) {
+          onProgress(synced, pendingItems.length);
         }
       }
 
-      if (onProgress) {
-        onProgress(synced, pendingItems.length);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('justi:offline-sync-completed', {
+            detail: { synced, failed, total: pendingItems.length },
+          }),
+        );
       }
-    }
 
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('justi:offline-sync-completed', {
-          detail: { synced, failed, total: pendingItems.length },
-        }),
-      );
-    }
+      return { synced, failed, total: pendingItems.length };
+    })().finally(() => {
+      syncInFlight = null;
+    });
 
-    return { synced, failed, total: pendingItems.length };
+    return syncInFlight;
   },
 };

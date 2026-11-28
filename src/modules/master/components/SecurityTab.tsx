@@ -1,8 +1,13 @@
 import React from 'react';
-import { ApiKeyRecord } from '../../../types/domain.types';
-import { SystemSettingsCard } from './SystemSettingsCard';
+import {
+  ApiKeyRecord,
+  WebhookEventType,
+  WebhookRecord,
+} from '../../../types/domain.types';
 import { ApiKeyCreateCard } from './ApiKeyCreateCard';
 import { ApiKeysTable } from './ApiKeysTable';
+import { SystemSettingsCard } from './SystemSettingsCard';
+import { WebhooksManagerCard } from './WebhooksManagerCard';
 
 interface SecurityTabProps {
   maxDiscountInput: number;
@@ -25,6 +30,20 @@ interface SecurityTabProps {
   onCreateKey: (e: React.FormEvent) => void;
   apiKeys: ApiKeyRecord[];
   onRevokeKey: (id: string) => void;
+  webhooks: WebhookRecord[];
+  newWebhookName: string;
+  setNewWebhookName: (val: string) => void;
+  newWebhookUrl: string;
+  setNewWebhookUrl: (val: string) => void;
+  selectedWebhookEvents: WebhookEventType[];
+  toggleWebhookEvent: (ev: WebhookEventType) => void;
+  createdWebhookSecret: string | null;
+  webhookCopied: boolean;
+  onCopyWebhookSecret: () => void;
+  onCreateWebhook: (e: React.FormEvent) => void;
+  onTestWebhook: (id: string) => void;
+  testingWebhookId: string | null;
+  onDeleteWebhook: (id: string) => void;
 }
 
 export const SecurityTab: React.FC<SecurityTabProps> = ({
@@ -48,6 +67,20 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
   onCreateKey,
   apiKeys,
   onRevokeKey,
+  webhooks,
+  newWebhookName,
+  setNewWebhookName,
+  newWebhookUrl,
+  setNewWebhookUrl,
+  selectedWebhookEvents,
+  toggleWebhookEvent,
+  createdWebhookSecret,
+  webhookCopied,
+  onCopyWebhookSecret,
+  onCreateWebhook,
+  onTestWebhook,
+  testingWebhookId,
+  onDeleteWebhook,
 }) => {
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
@@ -81,6 +114,24 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
 
       {/* 3. Tabla de API Keys Registradas */}
       <ApiKeysTable apiKeys={apiKeys} onRevokeKey={onRevokeKey} />
+
+      {/* 4. Gestión de Webhooks salientes */}
+      <WebhooksManagerCard
+        webhooks={webhooks}
+        newWebhookName={newWebhookName}
+        setNewWebhookName={setNewWebhookName}
+        newWebhookUrl={newWebhookUrl}
+        setNewWebhookUrl={setNewWebhookUrl}
+        selectedWebhookEvents={selectedWebhookEvents}
+        toggleWebhookEvent={toggleWebhookEvent}
+        createdWebhookSecret={createdWebhookSecret}
+        webhookCopied={webhookCopied}
+        onCopyWebhookSecret={onCopyWebhookSecret}
+        onCreateWebhook={onCreateWebhook}
+        onTestWebhook={onTestWebhook}
+        testingWebhookId={testingWebhookId}
+        onDeleteWebhook={onDeleteWebhook}
+      />
     </div>
   );
 };

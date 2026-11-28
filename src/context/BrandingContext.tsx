@@ -7,6 +7,10 @@ import React, {
 } from 'react';
 import { PublicApi } from '../services/api';
 import { PublicBrandingInfo } from '../types/domain.types';
+import {
+  getStoredCompanyId,
+  subscribeCompanyChange,
+} from '../utils/tenant-events';
 
 export const DEFAULT_BRANDING: PublicBrandingInfo = {
   companyId: 'default',
@@ -25,7 +29,7 @@ interface BrandingContextValue {
   branding: PublicBrandingInfo;
   loading: boolean;
   setBranding: React.Dispatch<React.SetStateAction<PublicBrandingInfo>>;
-  reloadBranding: () => Promise<void>;
+  reloadBranding: (companyId?: string) => Promise<void>;
 }
 
 const BrandingContext = createContext<BrandingContextValue>({
@@ -49,10 +53,11 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({
   });
   const [loading, setLoading] = useState(false);
 
-  const reloadBranding = useCallback(async () => {
+  const reloadBranding = useCallback(async (companyId?: string) => {
+    const resolvedCompanyId = companyId ?? (getStoredCompanyId() || undefined);
     try {
       setLoading(true);
-      const data = await PublicApi.getBranding();
+      const data = await PublicApi.getBranding(resolvedCompanyId);
       if (data && data.companyName) {
         setBranding(data);
         try {
@@ -67,7 +72,10 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    reloadBranding();
+    void reloadBranding();
+    return subscribeCompanyChange((nextCompanyId) => {
+      void reloadBranding(nextCompanyId || undefined);
+    });
   }, [reloadBranding]);
 
   // Actualizar el título de la pestaña del navegador dinámicamente

@@ -1,7 +1,7 @@
 {
-  "name": "UltraTech Carreras — Gestión POS & CRM",
-  "short_name": "UltraTech Carreras",
-  "description": "Punto de Venta (POS) y CRM Mobile-First — UltraTech Carreras",
+  "name": "JustiMobile — Gestión POS & CRM",
+  "short_name": "JustiMobile POS",
+  "description": "Plataforma White-Label de Punto de Venta (POS), Tesorería, AFIP y CRM Mobile-First",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#E6F0FA",
@@ -9,15 +9,9 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/ultratech-carreras-logo.svg",
+      "src": "/justi-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/ultratech-carreras-logo.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

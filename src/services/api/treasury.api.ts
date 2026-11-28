@@ -9,9 +9,22 @@ export const TreasuryApi = {
   listRegisters(
     token: string,
     branch = 'LOCALES',
+    options?: {
+      status?: 'ABIERTA' | 'CERRADA';
+      from?: string;
+      to?: string;
+      page?: number;
+      limit?: number;
+    },
   ): Promise<CashRegisterRecord[]> {
+    const params = new URLSearchParams({ branch });
+    if (options?.status) params.set('status', options.status);
+    if (options?.from) params.set('from', options.from);
+    if (options?.to) params.set('to', options.to);
+    if (options?.page && options.page > 1) params.set('page', String(options.page));
+    if (options?.limit) params.set('limit', String(options.limit));
     return request<CashRegisterRecord[]>(
-      `/treasury/registers?branch=${encodeURIComponent(branch)}`,
+      `/treasury/registers?${params.toString()}`,
       { method: 'GET' },
       token,
     );
@@ -72,9 +85,15 @@ export const TreasuryApi = {
   listOperations(
     token: string,
     branch = 'LOCALES',
+    options?: { from?: string; to?: string; page?: number; limit?: number },
   ): Promise<CashOperationRecord[]> {
+    const params = new URLSearchParams({ branch });
+    if (options?.from) params.set('from', options.from);
+    if (options?.to) params.set('to', options.to);
+    if (options?.page && options.page > 1) params.set('page', String(options.page));
+    if (options?.limit) params.set('limit', String(options.limit));
     return request<CashOperationRecord[]>(
-      `/treasury/operations?branch=${encodeURIComponent(branch)}`,
+      `/treasury/operations?${params.toString()}`,
       { method: 'GET' },
       token,
     );

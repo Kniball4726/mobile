@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, Pencil, ShoppingCart } from 'lucide-react';
+import { formatIvaConditionLabel } from '../../../constants/fiscal.constants';
 import { BranchType, CustomerItem } from '../../../types/domain.types';
 import {
   formatCustomerCaptureDate,
@@ -64,10 +65,20 @@ export const CustomerMobileCards: React.FC<CustomerMobileCardsProps> = ({
               </div>
             </div>
 
-            <div className="mt-2 flex items-center gap-1 text-[11px] text-slate-600">
-              <Clock className="h-3 w-3 shrink-0" />
-              <span className="truncate">
-                Carga: {formatCustomerCaptureDate(customer)}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600">
+              <div className="flex items-center gap-1 min-w-0">
+                <Clock className="h-3 w-3 shrink-0" />
+                <span className="truncate">
+                  Carga: {formatCustomerCaptureDate(customer)}
+                </span>
+              </div>
+              <span className="font-mono text-[10px] font-semibold text-[#1B5E91]">
+                {formatIvaConditionLabel(customer.ivaCondition)}
+                {customer.taxId
+                  ? ` • CUIT ${customer.taxId}`
+                  : customer.dni
+                    ? ` • DNI ${customer.dni}`
+                    : ''}
               </span>
             </div>
 

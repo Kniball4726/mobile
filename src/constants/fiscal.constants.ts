@@ -14,6 +14,17 @@ export const AFIP_CBTE_LABELS: Record<number, string> = {
   11: 'Factura C',
 };
 
+export const IVA_CONDITION_LABELS: Record<string, string> = {
+  CONSUMIDOR_FINAL: 'Consumidor Final',
+  MONOTRIBUTO: 'Monotributo',
+  RESPONSABLE_INSCRIPTO: 'Resp. Inscripto',
+  EXENTO: 'Sujeto Exento',
+};
+
+export function formatIvaConditionLabel(condition?: string | null): string {
+  return (condition && IVA_CONDITION_LABELS[condition]) || 'Consumidor Final';
+}
+
 export const POS_COMPROBANTE_OPTIONS: string[] = [
   'Nota de Venta',
   'Factura B',

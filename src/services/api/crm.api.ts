@@ -1,4 +1,4 @@
-import { CustomerItem } from '../../types/domain.types';
+import { CustomerItem, CustomerIvaCondition } from '../../types/domain.types';
 import { request } from './client';
 
 export const CrmApi = {
@@ -6,10 +6,18 @@ export const CrmApi = {
     token: string,
     query = '',
     onlyWithDiscount = false,
+    branch?: string,
+    limit = 100,
+    page = 1,
   ): Promise<CustomerItem[]> {
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (onlyWithDiscount) params.set('onlyWithDiscount', 'true');
+    if (branch && (branch === 'LOCALES' || branch === 'CARRERAS')) {
+      params.set('branch', branch);
+    }
+    if (limit !== 100) params.set('limit', String(limit));
+    if (page > 1) params.set('page', String(page));
     const qs = params.toString() ? `?${params.toString()}` : '';
     return request<CustomerItem[]>(
       `/crm/customers/search${qs}`,
@@ -24,6 +32,10 @@ export const CrmApi = {
       fullName: string;
       email: string;
       discountPercentage: number;
+      branch?: 'LOCALES' | 'CARRERAS';
+      dni?: string | null;
+      taxId?: string | null;
+      ivaCondition?: CustomerIvaCondition;
     },
   ): Promise<CustomerItem> {
     return request<CustomerItem>(
@@ -40,12 +52,17 @@ export const CrmApi = {
     token: string,
     customerId: string,
     discountPercentage: number,
+    fiscal?: {
+      dni?: string | null;
+      taxId?: string | null;
+      ivaCondition?: CustomerIvaCondition;
+    },
   ): Promise<CustomerItem> {
     return request<CustomerItem>(
       `/crm/customers/${customerId}/discount`,
       {
         method: 'PATCH',
-        body: JSON.stringify({ discountPercentage }),
+        body: JSON.stringify({ discountPercentage, ...(fiscal ?? {}) }),
       },
       token,
     );

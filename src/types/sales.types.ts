@@ -82,5 +82,6 @@ export interface SaleRecord {
   }>;
   status: 'COMPLETED' | 'CANCELLED';
   afipInvoice?: SaleAfipInvoice | null;
+  afipCreditNote?: SaleAfipInvoice | null;
   createdAt: string;
 }

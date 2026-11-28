@@ -9,6 +9,11 @@ interface SalesFilterBarProps {
   onSelectCashier: (id: string) => void;
   activeRegisterOnly: boolean;
   onChangeActiveRegisterOnly: (val: boolean) => void;
+  fromDate: string;
+  onFromDateChange: (val: string) => void;
+  toDate: string;
+  onToDateChange: (val: string) => void;
+  onClearDates: () => void;
   searchQuery: string;
   onSearchChange: (val: string) => void;
   loading: boolean;
@@ -23,6 +28,11 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
   onSelectCashier,
   activeRegisterOnly,
   onChangeActiveRegisterOnly,
+  fromDate,
+  onFromDateChange,
+  toDate,
+  onToDateChange,
+  onClearDates,
   searchQuery,
   onSearchChange,
   loading,
@@ -30,7 +40,7 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
   onExportCsv,
 }) => {
   return (
-    <div className="justi-filter-bar flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-sm">
+    <div className="justi-filter-bar flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-sm">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {isAdminOrMaster && (
           <label className="flex flex-col sm:flex-row sm:items-center gap-1 w-full sm:w-auto">
@@ -41,7 +51,7 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
             <select
               value={selectedCashierId}
               onChange={(e) => onSelectCashier(e.target.value)}
-              className="rounded border border-slate-400 bg-white px-2 py-1 text-xs font-bold text-[#1B5E91]"
+              className="rounded border border-slate-400 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-bold text-[#1B5E91] dark:text-sky-300"
             >
               <option value="">(Todos los Vendedores)</option>
               {sellers.map((s) => (
@@ -53,14 +63,14 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
           </label>
         )}
 
-        <div className="inline-flex rounded border border-slate-400 bg-white p-0.5 text-xs shadow-xs">
+        <div className="inline-flex rounded border border-slate-400 bg-white dark:bg-slate-800 p-0.5 text-xs shadow-xs">
           <button
             type="button"
             onClick={() => onChangeActiveRegisterOnly(true)}
             className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
               activeRegisterOnly
                 ? 'bg-[#1B5E91] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Caja Activa (Turno)
@@ -71,11 +81,41 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
             className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
               !activeRegisterOnly
                 ? 'bg-[#1B5E91] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Historial Completo
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <label className="flex items-center gap-1">
+            <span className="font-semibold">Desde:</span>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => onFromDateChange(e.target.value)}
+              className="rounded border border-slate-400 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
+            />
+          </label>
+          <label className="flex items-center gap-1">
+            <span className="font-semibold">Hasta:</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => onToDateChange(e.target.value)}
+              className="rounded border border-slate-400 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
+            />
+          </label>
+          {(fromDate || toDate) && (
+            <button
+              type="button"
+              onClick={onClearDates}
+              className="rounded border border-slate-400 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+            >
+              Limpiar
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
@@ -85,7 +125,7 @@ export const SalesFilterBar: React.FC<SalesFilterBarProps> = ({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Nº Comprobante, vendedor o cliente..."
-            className="w-full sm:w-64 rounded border border-slate-400 bg-white px-2.5 py-1 text-xs text-slate-900"
+            className="w-full sm:w-56 rounded border border-slate-400 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs text-slate-900 dark:text-slate-100"
           />
         </div>
       </div>

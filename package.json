@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --port 5173 --host",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
     "preview": "vite preview --port 5173 --host"
   },
   "dependencies": {

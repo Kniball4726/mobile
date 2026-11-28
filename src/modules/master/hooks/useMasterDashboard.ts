@@ -14,6 +14,8 @@ export function useMasterDashboard(token: string) {
   const [companies, setCompanies] = useState<CompanyRecord[]>([]);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>('');
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
+  const [auditCompanyFilter, setAuditCompanyFilter] = useState<string>('');
+  const [auditActionFilter, setAuditActionFilter] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export function useMasterDashboard(token: string) {
 
   const security = useMasterSecurity({
     token,
+    selectedCompanyId,
     onReload: triggerReload,
     setError,
     setSuccess,
@@ -45,7 +48,7 @@ export function useMasterDashboard(token: string) {
     setSuccess,
   });
 
-  const { applySettings, setApiKeys } = security;
+  const { applySettings, setApiKeys, setWebhooks } = security;
   const { applyMpSettings, setMpTestResult } = mp;
   const { applyAfipSettings, setAfipTestResult } = afip;
 
@@ -57,7 +60,11 @@ export function useMasterDashboard(token: string) {
         const [cfg, keys, logs, companiesList] = await Promise.all([
           MasterApi.getSettings(token),
           MasterApi.listApiKeys(token),
-          MasterApi.listAuditLogs(token),
+          MasterApi.listAuditLogs(token, {
+            limit: 50,
+            companyId: auditCompanyFilter || undefined,
+            action: auditActionFilter || undefined,
+          }),
           MasterApi.listCompanies(token).catch(() => []),
         ]);
 
@@ -90,7 +97,7 @@ export function useMasterDashboard(token: string) {
           (c: CompanyRecord) => c._id === activeCompId,
         );
 
-        const [mpCfg, afipCfg] = await Promise.all([
+        const [mpCfg, afipCfg, hooksList] = await Promise.all([
           MasterApi.getMercadoPagoSettings(
             token,
             activeCompId || undefined,
@@ -104,10 +111,14 @@ export function useMasterDashboard(token: string) {
               return null;
             },
           ),
+          MasterApi.listWebhooks(token, activeCompId || undefined).catch(
+            () => [],
+          ),
         ]);
 
         applyMpSettings(mpCfg);
         applyAfipSettings(afipCfg, activeCompany?.cuit);
+        setWebhooks(hooksList);
       } catch (err: unknown) {
         setError(
           getErrorMessage(err, 'Error al cargar panel de Control Master.'),
@@ -116,7 +127,16 @@ export function useMasterDashboard(token: string) {
         setLoading(false);
       }
     },
-    [token, applySettings, setApiKeys, applyMpSettings, applyAfipSettings],
+    [
+      token,
+      auditCompanyFilter,
+      auditActionFilter,
+      applySettings,
+      setApiKeys,
+      setWebhooks,
+      applyMpSettings,
+      applyAfipSettings,
+    ],
   );
 
   reloadRef.current = loadMasterData;
@@ -132,12 +152,14 @@ export function useMasterDashboard(token: string) {
       setAfipTestResult(null);
       try {
         const company = companiesRef.current.find((c) => c._id === companyId);
-        const [mpCfg, afipCfg] = await Promise.all([
+        const [mpCfg, afipCfg, hooksList] = await Promise.all([
           MasterApi.getMercadoPagoSettings(token, companyId),
           MasterApi.getAfipSettings(token, companyId),
+          MasterApi.listWebhooks(token, companyId).catch(() => []),
         ]);
         applyMpSettings(mpCfg);
         applyAfipSettings(afipCfg, company?.cuit);
+        setWebhooks(hooksList);
       } catch (err: unknown) {
         setError(
           getErrorMessage(
@@ -155,6 +177,7 @@ export function useMasterDashboard(token: string) {
       applyAfipSettings,
       setMpTestResult,
       setAfipTestResult,
+      setWebhooks,
     ],
   );
 
@@ -181,6 +204,10 @@ export function useMasterDashboard(token: string) {
     companies,
     selectedCompanyId,
     auditLogs,
+    auditCompanyFilter,
+    setAuditCompanyFilter,
+    auditActionFilter,
+    setAuditActionFilter,
     loading,
     error,
     success,

@@ -1,12 +1,13 @@
 import React from 'react';
 import { UserProfile } from '../../types/domain.types';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, KeyRound, LogOut } from 'lucide-react';
 
 interface UserMenuDropdownProps {
   user: UserProfile;
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
+  onChangePassword?: () => void;
   onLogout: () => void;
 }
 
@@ -15,6 +16,7 @@ export const UserMenuDropdown: React.FC<UserMenuDropdownProps> = ({
   isOpen,
   onToggle,
   onClose,
+  onChangePassword,
   onLogout,
 }) => {
   const firstName = user.fullName.split(' ')[0] || user.email;
@@ -56,6 +58,19 @@ export const UserMenuDropdown: React.FC<UserMenuDropdownProps> = ({
               )}
             </div>
           </div>
+          {onChangePassword && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onChangePassword();
+              }}
+              className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#D9ECFB] dark:hover:bg-slate-700"
+            >
+              <KeyRound className="h-3.5 w-3.5 text-[#1B5E91] dark:text-blue-400" />
+              <span>Cambiar Contraseña</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

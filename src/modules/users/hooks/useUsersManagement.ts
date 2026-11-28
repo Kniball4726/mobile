@@ -126,6 +126,54 @@ export function useUsersManagement(
     [token, loadUsers],
   );
 
+  const handleToggleUserStatus = useCallback(
+    async (userId: string, userName: string, currentActive: boolean) => {
+      setError(null);
+      setSuccess(null);
+      try {
+        await UsersApi.updateStatus(token, userId, !currentActive);
+        setSuccess(
+          !currentActive
+            ? `Operador "${userName}" reactivado.`
+            : `Operador "${userName}" desactivado y sesiones revocadas.`,
+        );
+        await loadUsers();
+      } catch (err: unknown) {
+        setError(
+          getErrorMessage(err, 'No se pudo cambiar el estado del usuario.'),
+        );
+      }
+    },
+    [token, loadUsers],
+  );
+
+  const handleResetUserPassword = useCallback(
+    async (userId: string, userName: string) => {
+      const nextPass = window.prompt(
+        `Nueva contraseña para "${userName}" (mínimo 6 caracteres):`,
+      );
+      if (!nextPass) return;
+      if (nextPass.length < 6) {
+        setError('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+
+      setError(null);
+      setSuccess(null);
+      try {
+        await UsersApi.resetPassword(token, userId, nextPass);
+        setSuccess(
+          `Contraseña de "${userName}" actualizada. Deberá iniciar sesión nuevamente.`,
+        );
+      } catch (err: unknown) {
+        setError(
+          getErrorMessage(err, 'No se pudo restablecer la contraseña.'),
+        );
+      }
+    },
+    [token],
+  );
+
   return {
     isMaster,
     users,
@@ -151,5 +199,7 @@ export function useUsersManagement(
     loadUsers,
     handleCreateUser,
     handleBranchChange,
+    handleToggleUserStatus,
+    handleResetUserPassword,
   };
 }

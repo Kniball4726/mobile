@@ -79,6 +79,8 @@ export const UsuariosView: React.FC<UsuariosViewProps> = ({
           users={mgmt.users}
           isMaster={mgmt.isMaster}
           onBranchChange={mgmt.handleBranchChange}
+          onToggleStatus={mgmt.handleToggleUserStatus}
+          onResetPassword={mgmt.handleResetUserPassword}
         />
 
         <JustiFooter className="mt-8" />

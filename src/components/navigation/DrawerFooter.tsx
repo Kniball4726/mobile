@@ -1,15 +1,17 @@
 import React from 'react';
-import { LogOut, Moon, Sun } from 'lucide-react';
+import { KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 
 interface DrawerFooterProps {
   isDark: boolean;
   onToggleDarkMode?: () => void;
+  onChangePassword?: () => void;
   onLogout: () => void;
 }
 
 export const DrawerFooter: React.FC<DrawerFooterProps> = ({
   isDark,
   onToggleDarkMode,
+  onChangePassword,
   onLogout,
 }) => (
   <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2">
@@ -36,6 +38,17 @@ export const DrawerFooter: React.FC<DrawerFooterProps> = ({
         >
           {isDark ? 'ACTIVADO' : 'DESACTIVADO'}
         </span>
+      </button>
+    )}
+
+    {onChangePassword && (
+      <button
+        type="button"
+        onClick={onChangePassword}
+        className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition"
+      >
+        <KeyRound className="h-3.5 w-3.5 text-[#1B5E91] dark:text-blue-400" />
+        <span>Cambiar Contraseña</span>
       </button>
     )}
 

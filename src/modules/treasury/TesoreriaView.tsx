@@ -108,6 +108,7 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
       {(activeTab === 'CAJAS' || !canOperateCash) && (
         <CajasListTab
           {...branchProps}
+          token={token}
           registers={registers}
           canOperateCash={canOperateCash}
           canCloseRegisters={canCloseRegisters}

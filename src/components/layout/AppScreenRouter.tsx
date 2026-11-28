@@ -54,6 +54,11 @@ const ProductosView = lazy(() =>
     default: m.ProductosView,
   })),
 );
+const InventarioView = lazy(() =>
+  import('../../modules/inventory/InventarioView').then((m) => ({
+    default: m.InventarioView,
+  })),
+);
 
 const ScreenFallback: React.FC = () => (
   <div className="flex items-center justify-center py-16 text-xs font-semibold text-[#1B5E91] dark:text-sky-300">
@@ -183,6 +188,14 @@ export const AppScreenRouter: React.FC<AppScreenRouterProps> = ({
           onProductUpdated={onSyncCatalog}
         />
       )}
+
+      {activeScreen === 'INVENTARIO' &&
+        (role === 'ADMIN' || role === 'MASTER') && (
+          <InventarioView
+            token={session.accessToken}
+            onInventoryUpdated={onSyncCatalog}
+          />
+        )}
 
       {activeScreen === 'NUEVA_VENTA' && role === 'CASHIER' && (
         <NuevaVentaView

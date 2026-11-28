@@ -6,6 +6,7 @@ import {
   Home,
   Layers,
   LineChart,
+  Package,
   PlusCircle,
   Receipt,
   ShieldAlert,
@@ -56,6 +57,8 @@ function renderDrawerIcon(item: NavMenuItem) {
       return <LineChart className="h-4 w-4 text-[#1B5E91] dark:text-blue-400" />;
     case 'tag':
       return <Tag className={cls} />;
+    case 'package':
+      return <Package className={cls} />;
     default:
       return null;
   }

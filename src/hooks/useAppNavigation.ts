@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActiveScreen,
   CustomerItem,
@@ -6,6 +6,26 @@ import {
   TesoreriaTab,
   UserRole,
 } from '../types/domain.types';
+
+const VALID_SCREENS: readonly ActiveScreen[] = [
+  'BIENVENIDO',
+  'NUEVA_VENTA',
+  'VENTAS_USUARIOS',
+  'CLIENTES',
+  'APERTURA_CAJA',
+  'PRODUCTOS',
+  'INVENTARIO',
+  'USUARIOS',
+  'MASTER_CONTROL',
+];
+
+export function readScreenFromHash(): ActiveScreen {
+  if (typeof window === 'undefined') return 'BIENVENIDO';
+  const raw = window.location.hash.replace(/^#\/?/, '').toUpperCase();
+  return (VALID_SCREENS as readonly string[]).includes(raw)
+    ? (raw as ActiveScreen)
+    : 'BIENVENIDO';
+}
 
 const MASTER_TABS: readonly MasterTab[] = [
   'EMPRESAS',
@@ -32,6 +52,29 @@ export function useAppNavigation(
   const [selectedCustomerForSale, setSelectedCustomerForSale] =
     useState<CustomerItem | null>(null);
 
+  const pushScreen = useCallback(
+    (screen: ActiveScreen) => {
+      setActiveScreen(screen);
+      if (typeof window !== 'undefined') {
+        const targetHash = `#/${screen.toLowerCase()}`;
+        if (window.location.hash !== targetHash) {
+          window.history.pushState({ screen }, '', targetHash);
+        }
+      }
+    },
+    [setActiveScreen],
+  );
+
+  // Sincronizar botón "Atrás" del navegador / Android PWA con las pantallas internas
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      setActiveScreen(readScreenFromHash());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [setActiveScreen]);
+
   const handleNavigate = useCallback(
     (
       screen: ActiveScreen,
@@ -42,15 +85,15 @@ export function useAppNavigation(
         userRole === 'CRM' &&
         (screen === 'NUEVA_VENTA' || screen === 'APERTURA_CAJA')
       ) {
-        setActiveScreen('CLIENTES');
+        pushScreen('CLIENTES');
         return;
       }
       if (userRole === 'ADMIN' && screen === 'NUEVA_VENTA') {
-        setActiveScreen('BIENVENIDO');
+        pushScreen('BIENVENIDO');
         return;
       }
 
-      setActiveScreen(screen);
+      pushScreen(screen);
 
       if (tab) {
         if (isMasterTab(tab)) {
@@ -67,7 +110,7 @@ export function useAppNavigation(
         }
       }
     },
-    [setActiveScreen, userRole],
+    [pushScreen, userRole],
   );
 
   const selectCustomerForSale = useCallback(
@@ -75,9 +118,9 @@ export function useAppNavigation(
       if (userRole !== 'CASHIER') return;
       setSelectedCustomerForSale(customer);
       setConsumidorFinalMode(false);
-      setActiveScreen('NUEVA_VENTA');
+      pushScreen('NUEVA_VENTA');
     },
-    [setActiveScreen, userRole],
+    [pushScreen, userRole],
   );
 
   return {

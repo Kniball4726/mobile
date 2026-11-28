@@ -33,6 +33,13 @@ export interface TestMpConnectionResult {
   message: string;
 }
 
+export interface AfipCertStatus {
+  expiresAt: string;
+  daysRemaining: number;
+  isExpired: boolean;
+  subjectCn: string | null;
+}
+
 export interface MaskedAfipSettings {
   isEnabled: boolean;
   isProduction: boolean;
@@ -40,6 +47,7 @@ export interface MaskedAfipSettings {
   puntoVenta: number | null;
   hasCert: boolean;
   certPreview: string | null;
+  certStatus?: AfipCertStatus | null;
   hasPrivateKey: boolean;
   privateKeyMasked: string | null;
   defaultConcepto: number;
@@ -80,12 +88,41 @@ export interface ApiKeyRecord {
 
 export interface AuditLogRecord {
   _id: string;
+  companyId?: string | null;
   action: string;
   actorType: 'USER' | 'API_KEY';
   actorIdentifier: string;
   targetCollection: string | null;
   targetId: string | null;
   createdAt: string;
+}
+
+export type WebhookEventType =
+  | 'sale.completed'
+  | 'sale.cancelled'
+  | 'customer.discount_assigned';
+
+export interface WebhookRecord {
+  _id: string;
+  companyId?: string | null;
+  name: string;
+  targetUrl: string;
+  signingSecret: string;
+  events: WebhookEventType[];
+  isActive: boolean;
+  lastTriggeredAt?: string | null;
+  lastStatusCode?: number | null;
+  lastError?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface WebhookTestResult {
+  id: string;
+  delivered: boolean;
+  statusCode: number | null;
+  latencyMs: number;
+  error?: string | null;
 }
 
 export interface CompanyBranding {
@@ -110,6 +147,8 @@ export interface CompanyRecord {
   isDefault: boolean;
   afipEnabled: boolean;
   mercadoPagoEnabled: boolean;
+  posPaused?: boolean;
+  posPausedReason?: string | null;
   createdAt: string;
   updatedAt: string;
 }

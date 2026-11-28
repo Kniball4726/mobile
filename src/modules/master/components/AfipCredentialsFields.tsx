@@ -110,6 +110,23 @@ export const AfipCredentialsFields: React.FC<AfipCredentialsFieldsProps> = ({
               ? '✓ Certificado X.509 cargado en servidor.'
               : 'Sin certificado digital cargado.'}
           </p>
+          {afipSettings?.certStatus && (
+            <p
+              className={`text-[10px] mt-1 font-semibold ${
+                afipSettings.certStatus.isExpired
+                  ? 'text-red-600 dark:text-red-400'
+                  : afipSettings.certStatus.daysRemaining <= 30
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-emerald-700 dark:text-emerald-400'
+              }`}
+            >
+              {afipSettings.certStatus.isExpired
+                ? `⚠ Certificado AFIP vencido el ${new Date(afipSettings.certStatus.expiresAt).toLocaleDateString('es-AR')}. Renueva en AFIP.`
+                : afipSettings.certStatus.daysRemaining <= 30
+                  ? `⚠ Vence en ${afipSettings.certStatus.daysRemaining} día(s) (${new Date(afipSettings.certStatus.expiresAt).toLocaleDateString('es-AR')}) — renovar pronto.`
+                  : `✓ Vigente hasta ${new Date(afipSettings.certStatus.expiresAt).toLocaleDateString('es-AR')} (${afipSettings.certStatus.daysRemaining} días)${afipSettings.certStatus.subjectCn ? ` · ${afipSettings.certStatus.subjectCn}` : ''}`}
+            </p>
+          )}
         </div>
 
         <div>

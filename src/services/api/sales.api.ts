@@ -110,11 +110,46 @@ export const SalesApi = {
     );
   },
 
+  emitSaleAfipCreditNote(
+    token: string,
+    saleId: string,
+  ): Promise<SaleAfipInvoice | null> {
+    return request<SaleAfipInvoice | null>(
+      `/sales/${encodeURIComponent(saleId)}/afip/credit-note`,
+      { method: 'POST', body: JSON.stringify({}) },
+      token,
+    );
+  },
+
+  cancelSale(
+    token: string,
+    saleId: string,
+    reason?: string,
+  ): Promise<{
+    cancelled: boolean;
+    sale: SaleRecord;
+    afipCreditNoteError?: string;
+  }> {
+    return request(
+      `/sales/${encodeURIComponent(saleId)}/cancel`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      },
+      token,
+    );
+  },
+
   listSales(
     token: string,
     cashierId?: string,
     limit = 100,
     activeRegisterOnly?: boolean,
+    options?: {
+      from?: string;
+      to?: string;
+      page?: number;
+    },
   ): Promise<SaleRecord[]> {
     const params = new URLSearchParams();
     params.set('limit', String(limit));
@@ -123,6 +158,15 @@ export const SalesApi = {
     }
     if (typeof activeRegisterOnly === 'boolean') {
       params.set('activeRegisterOnly', String(activeRegisterOnly));
+    }
+    if (options?.from) {
+      params.set('from', options.from);
+    }
+    if (options?.to) {
+      params.set('to', options.to);
+    }
+    if (options?.page && options.page > 1) {
+      params.set('page', String(options.page));
     }
     return request<SaleRecord[]>(
       `/sales?${params.toString()}`,

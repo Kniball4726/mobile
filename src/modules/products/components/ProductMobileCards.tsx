@@ -1,7 +1,10 @@
 import React from 'react';
 import { ProductItem } from '../../../types/domain.types';
 import { formatPesos } from '../../../utils/formatters';
-import { getProductDisplayPrice } from '../utils/product-price';
+import {
+  getProductDisplayPrice,
+  getProductStockStatus,
+} from '../utils/product-price';
 import { ProductRowActions } from './ProductRowActions';
 
 interface ProductMobileCardsProps {
@@ -82,9 +85,27 @@ export const ProductMobileCards: React.FC<ProductMobileCardsProps> = ({
               </div>
 
               <div className="mt-2.5 pt-2 border-t border-slate-300/80 flex items-center justify-between gap-1">
-                <span className="text-[11px] text-slate-600">
-                  Stock: <strong>{p.stock}</strong> u.
-                </span>
+                {(() => {
+                  const { isOut, isLowOrOut } = getProductStockStatus(p);
+                  return (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-600">
+                      <span>
+                        Stock: <strong>{p.stock}</strong> u.
+                      </span>
+                      {isLowOrOut && (
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                            isOut
+                              ? 'bg-red-100 text-red-800 border border-red-300'
+                              : 'bg-amber-100 text-amber-800 border border-amber-300'
+                          }`}
+                        >
+                          {isOut ? 'SIN STOCK' : 'BAJO'}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })()}
 
                 <ProductRowActions
                   product={p}

@@ -26,10 +26,11 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
   onSelectCustomerForSale,
 }) => {
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
-  const [selectedBranch, setSelectedBranch] = useState<BranchType>(userBranch);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [onlyWithDiscount, setOnlyWithDiscount] = useState(false);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [selectedBranch, setSelectedBranchState] = useState<BranchType>(userBranch);
+  const [searchQuery, setSearchQueryState] = useState('');
+  const [onlyWithDiscount, setOnlyWithDiscountState] = useState(false);
+  const [pageSize, setPageSizeState] = useState<number>(10);
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -40,9 +41,37 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
   );
   const [formFullName, setFormFullName] = useState('');
   const [formEmail, setFormEmail] = useState('');
+  const [formDni, setFormDni] = useState('');
+  const [formTaxId, setFormTaxId] = useState('');
+  const [formIvaCondition, setFormIvaCondition] = useState<
+    | 'CONSUMIDOR_FINAL'
+    | 'MONOTRIBUTO'
+    | 'RESPONSABLE_INSCRIPTO'
+    | 'EXENTO'
+  >('CONSUMIDOR_FINAL');
   const [formDiscount, setFormDiscount] = useState('15');
   const [saving, setSaving] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+
+  const setSelectedBranch = useCallback((branch: BranchType) => {
+    setSelectedBranchState(branch);
+    setCurrentPage(1);
+  }, []);
+
+  const setSearchQuery = useCallback((q: string) => {
+    setSearchQueryState(q);
+    setCurrentPage(1);
+  }, []);
+
+  const setOnlyWithDiscount = useCallback((val: boolean) => {
+    setOnlyWithDiscountState(val);
+    setCurrentPage(1);
+  }, []);
+
+  const setPageSize = useCallback((size: number) => {
+    setPageSizeState(size);
+    setCurrentPage(1);
+  }, []);
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
@@ -52,6 +81,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         token,
         searchQuery,
         onlyWithDiscount,
+        isBranchLocked ? undefined : selectedBranch,
+        pageSize,
+        currentPage,
       );
       setCustomers(list);
     } catch (err: unknown) {
@@ -59,16 +91,44 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [token, searchQuery, onlyWithDiscount]);
+  }, [
+    token,
+    searchQuery,
+    onlyWithDiscount,
+    isBranchLocked,
+    selectedBranch,
+    pageSize,
+    currentPage,
+  ]);
 
   useEffect(() => {
     loadCustomers();
   }, [loadCustomers]);
 
+  const normalizeIvaCondition = (
+    raw?: string | null,
+  ):
+    | 'CONSUMIDOR_FINAL'
+    | 'MONOTRIBUTO'
+    | 'RESPONSABLE_INSCRIPTO'
+    | 'EXENTO' => {
+    if (
+      raw === 'MONOTRIBUTO' ||
+      raw === 'RESPONSABLE_INSCRIPTO' ||
+      raw === 'EXENTO'
+    ) {
+      return raw;
+    }
+    return 'CONSUMIDOR_FINAL';
+  };
+
   const openNewCustomerModal = () => {
     setEditingCustomer(null);
     setFormFullName('');
     setFormEmail('');
+    setFormDni('');
+    setFormTaxId('');
+    setFormIvaCondition('CONSUMIDOR_FINAL');
     setFormDiscount('15');
     setIsModalOpen(true);
   };
@@ -77,6 +137,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
     setEditingCustomer(customer);
     setFormFullName(customer.fullName);
     setFormEmail(customer.email);
+    setFormDni(customer.dni ?? '');
+    setFormTaxId(customer.taxId ?? '');
+    setFormIvaCondition(normalizeIvaCondition(customer.ivaCondition));
     setFormDiscount(String(customer.activeDiscount?.percentage ?? 0));
     setIsModalOpen(true);
   };
@@ -91,6 +154,11 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
       100,
       Math.max(0, Number(formDiscount) || 0),
     );
+    const fiscalPayload = {
+      dni: formDni.trim() || null,
+      taxId: formTaxId.trim() || null,
+      ivaCondition: formIvaCondition,
+    };
 
     try {
       if (editingCustomer) {
@@ -98,6 +166,7 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
           token,
           editingCustomer._id,
           parsedDiscount,
+          fiscalPayload,
         );
         setSuccessMsg(
           `Descuento de un solo uso (${parsedDiscount}%) actualizado para ${editingCustomer.fullName}.`,
@@ -107,6 +176,8 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
           fullName: formFullName.trim(),
           email: formEmail.trim().toLowerCase(),
           discountPercentage: parsedDiscount,
+          branch: selectedBranch,
+          ...fiscalPayload,
         });
         setSuccessMsg(
           `Cliente "${formFullName.trim()}" registrado con ${parsedDiscount}% de descuento activo.`,
@@ -128,6 +199,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         'Nro_Interno',
         'Cliente',
         'Email',
+        'DNI',
+        'CUIT',
+        'Condicion_IVA',
         'Descuento_CRM_%',
         'Estado_Descuento',
         'Fecha_Hora_Asignacion',
@@ -137,6 +211,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         getCustomerInternalNumber(idx, 2500),
         c.fullName,
         c.email,
+        c.dni || '',
+        c.taxId || '',
+        c.ivaCondition || 'CONSUMIDOR_FINAL',
         c.activeDiscount?.percentage ?? 0,
         c.activeDiscount?.isAvailable ? 'DISPONIBLE' : 'CONSUMIDO',
         c.activeDiscount?.assignedAt || c.createdAt,
@@ -146,10 +223,11 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
     });
   };
 
-  const visibleCustomers = customers.slice(0, pageSize);
+  const hasNextPage = customers.length >= pageSize;
+  const visibleCustomers = customers;
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
       <div className="justi-title-strip">Clientes</div>
 
       <div className="p-2 sm:p-4 space-y-2.5 flex-1 max-w-[1440px] w-full mx-auto">
@@ -173,6 +251,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
           visibleCustomers={visibleCustomers}
           pageSize={pageSize}
           setPageSize={setPageSize}
+          currentPage={currentPage}
+          hasNextPage={hasNextPage}
+          onPageChange={setCurrentPage}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           loading={loading}
@@ -198,6 +279,12 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
         setFormFullName={setFormFullName}
         formEmail={formEmail}
         setFormEmail={setFormEmail}
+        formDni={formDni}
+        setFormDni={setFormDni}
+        formTaxId={formTaxId}
+        setFormTaxId={setFormTaxId}
+        formIvaCondition={formIvaCondition}
+        setFormIvaCondition={setFormIvaCondition}
         formDiscount={formDiscount}
         setFormDiscount={setFormDiscount}
         selectedBranch={selectedBranch}

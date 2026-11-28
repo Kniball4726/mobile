@@ -1,5 +1,8 @@
 import React from 'react';
-import { getComprobanteLetter } from '../../../constants/fiscal.constants';
+import {
+  formatIvaConditionLabel,
+  getComprobanteLetter,
+} from '../../../constants/fiscal.constants';
 import { CustomerItem } from '../../../types/domain.types';
 
 interface PosFiscalSummaryBoxProps {
@@ -34,11 +37,11 @@ export const PosFiscalSummaryBox: React.FC<PosFiscalSummaryBoxProps> = ({
         <div>
           Condición de IVA:{' '}
           <span className="font-bold uppercase">
-            {selectedCustomer?.ivaCondition || 'CONSUMIDOR FINAL'}
+            {formatIvaConditionLabel(selectedCustomer?.ivaCondition)}
           </span>
         </div>
         <div>
-          DNI:{' '}
+          {selectedCustomer?.taxId ? 'CUIT:' : 'DNI:'}{' '}
           <span
             className={`font-bold ${
               hasDoc
@@ -46,7 +49,7 @@ export const PosFiscalSummaryBox: React.FC<PosFiscalSummaryBoxProps> = ({
                 : 'text-red-600 dark:text-red-400'
             }`}
           >
-            {selectedCustomer?.dni || selectedCustomer?.taxId || 'No Registrado'}
+            {selectedCustomer?.taxId || selectedCustomer?.dni || 'No Registrado'}
           </span>
         </div>
       </div>

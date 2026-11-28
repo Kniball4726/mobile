@@ -24,6 +24,7 @@ export const CompaniesManagerCard: React.FC<CompaniesManagerCardProps> = ({
     updateField,
     fetchCompanies,
     handleToggleStatus,
+    handleTogglePosPause,
     handleCreateCompany,
   } = useCompaniesManager(token);
 
@@ -89,6 +90,7 @@ export const CompaniesManagerCard: React.FC<CompaniesManagerCardProps> = ({
               key={company._id}
               company={company}
               onToggleStatus={handleToggleStatus}
+              onTogglePosPause={handleTogglePosPause}
             />
           ))}
         </div>

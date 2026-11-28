@@ -1,5 +1,6 @@
 import React from 'react';
-import { Percent } from 'lucide-react';
+import { Ban, Percent, Printer } from 'lucide-react';
+import { useBranding } from '../../../context/BrandingContext';
 import {
   SaleRecord,
   UserProfile,
@@ -10,6 +11,7 @@ import {
   formatDateTimeAR,
   formatPesos,
 } from '../../../utils/formatters';
+import { printThermalReceipt } from '../../../utils/receipt-printer';
 import { SaleAfipBadge } from './SaleAfipBadge';
 
 interface SalesHistoryMobileListProps {
@@ -18,6 +20,9 @@ interface SalesHistoryMobileListProps {
   user: UserProfile;
   loading: boolean;
   activeRegisterOnly: boolean;
+  canCancel?: boolean;
+  cancellingId?: string | null;
+  onCancelSale?: (sale: SaleRecord) => void;
 }
 
 export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
@@ -26,7 +31,39 @@ export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
   user,
   loading,
   activeRegisterOnly,
+  canCancel = false,
+  cancellingId = null,
+  onCancelSale,
 }) => {
+  const { branding } = useBranding();
+
+  const handlePrint = (sale: SaleRecord) => {
+    const seller = sale.cashierSnapshot || sellerMap.get(sale.cashierId);
+    printThermalReceipt({
+      brandName: branding.companyName || 'JustiMobile',
+      legalName: branding.legalName || undefined,
+      cuit: branding.cuit || null,
+      branch: seller?.branch || user.branch || 'LOCALES',
+      receiptNumber: sale.receiptNumber,
+      dateFormatted: formatDateTimeAR(sale.createdAt),
+      customerLabel: sale.customerSnapshot?.fullName || 'Consumidor Final',
+      cashierName: seller?.fullName || user.fullName,
+      items: sale.items.map((i) => ({
+        name: i.name,
+        sku: i.sku,
+        quantity: i.quantity,
+        unitPricePesos: centsToPesos(i.unitPriceCents),
+        lineTotalPesos: centsToPesos(i.lineSubtotalCents),
+      })),
+      discountApplied: sale.discountPercentageApplied,
+      totalPesos: centsToPesos(sale.totalCents),
+      payments: (sale.payments || []).map((p) => ({
+        label: p.reference || p.method,
+        amountPesos: centsToPesos(p.amountCents),
+      })),
+      afipInvoice: sale.afipCreditNote ?? sale.afipInvoice ?? null,
+    });
+  };
   return (
     <div className="md:hidden space-y-2">
       {loading ? (
@@ -64,7 +101,11 @@ export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
                   <span className="font-mono text-xs font-extrabold text-[#1B5E91]">
                     {sale.receiptNumber}
                   </span>
-                  <SaleAfipBadge afipInvoice={sale.afipInvoice} variant="mobile" />
+                  <SaleAfipBadge
+                    afipInvoice={sale.afipInvoice}
+                    afipCreditNote={sale.afipCreditNote}
+                    variant="mobile"
+                  />
                   <p className="text-[11px] text-slate-600">
                     {formatDateTimeAR(sale.createdAt)}
                   </p>
@@ -96,6 +137,27 @@ export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
                   <strong>Artículos:</strong>{' '}
                   {sale.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                 </p>
+                <div className="pt-1.5 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePrint(sale)}
+                    className="px-2.5 py-1 rounded border border-[#1B5E91] bg-white text-[#1B5E91] font-bold text-[11px] inline-flex items-center gap-1"
+                  >
+                    <Printer className="h-3 w-3" />
+                    <span>Ticket / PDF</span>
+                  </button>
+                  {canCancel && sale.status === 'COMPLETED' && onCancelSale && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === sale._id}
+                      onClick={() => onCancelSale(sale)}
+                      className="px-2.5 py-1 rounded border border-red-400 bg-white text-red-700 font-bold text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      <Ban className="h-3 w-3" />
+                      <span>{cancellingId === sale._id ? 'Anulando...' : 'Anular'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, RefreshCw, Search } from 'lucide-react';
+import { FolderTree, Plus, RefreshCw, Search } from 'lucide-react';
 import { CategoryItem } from '../../../types/domain.types';
 
 interface ProductFilterBarProps {
@@ -10,8 +10,12 @@ interface ProductFilterBarProps {
   categories: CategoryItem[];
   includeInactive: boolean;
   setIncludeInactive: (val: boolean) => void;
+  onlyLowStock: boolean;
+  setOnlyLowStock: (val: boolean) => void;
+  lowStockCount: number;
   loading: boolean;
   onRefresh: () => void;
+  onManageCategories: () => void;
   onNewProduct: () => void;
 }
 
@@ -23,8 +27,12 @@ export const ProductFilterBar: React.FC<ProductFilterBarProps> = ({
   categories,
   includeInactive,
   setIncludeInactive,
+  onlyLowStock,
+  setOnlyLowStock,
+  lowStockCount,
   loading,
   onRefresh,
+  onManageCategories,
   onNewProduct,
 }) => {
   return (
@@ -71,6 +79,27 @@ export const ProductFilterBar: React.FC<ProductFilterBarProps> = ({
           />
           <span>Ver Inactivos</span>
         </label>
+
+        {/* Checkbox Stock Bajo */}
+        <label
+          className={`flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded text-[11px] font-semibold border ${
+            onlyLowStock
+              ? 'bg-amber-100 border-amber-400 text-amber-900'
+              : lowStockCount > 0
+                ? 'bg-amber-50/90 border-amber-300 text-amber-800'
+                : 'bg-white/20 border-transparent'
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={onlyLowStock}
+            onChange={(e) => setOnlyLowStock(e.target.checked)}
+            className="rounded"
+          />
+          <span>
+            Stock Bajo{lowStockCount > 0 ? ` (${lowStockCount})` : ''}
+          </span>
+        </label>
       </div>
 
       {/* Botones de Acción */}
@@ -84,6 +113,14 @@ export const ProductFilterBar: React.FC<ProductFilterBarProps> = ({
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
           />
+        </button>
+        <button
+          type="button"
+          onClick={onManageCategories}
+          className="justi-btn-primary py-1.5 px-2.5 text-xs font-semibold whitespace-nowrap"
+        >
+          <FolderTree className="mr-1 h-3.5 w-3.5 inline" />
+          Categorías
         </button>
         <button
           type="button"

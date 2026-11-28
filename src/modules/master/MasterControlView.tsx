@@ -34,6 +34,10 @@ export const MasterControlView: React.FC<MasterControlViewProps> = ({
     companies,
     selectedCompanyId,
     auditLogs,
+    auditCompanyFilter,
+    setAuditCompanyFilter,
+    auditActionFilter,
+    setAuditActionFilter,
     loading,
     error,
     success,
@@ -139,11 +143,36 @@ export const MasterControlView: React.FC<MasterControlViewProps> = ({
             onCreateKey={security.handleCreateKey}
             apiKeys={security.apiKeys}
             onRevokeKey={security.handleRevokeKey}
+            webhooks={security.webhooks}
+            newWebhookName={security.newWebhookName}
+            setNewWebhookName={security.setNewWebhookName}
+            newWebhookUrl={security.newWebhookUrl}
+            setNewWebhookUrl={security.setNewWebhookUrl}
+            selectedWebhookEvents={security.selectedWebhookEvents}
+            toggleWebhookEvent={security.toggleWebhookEvent}
+            createdWebhookSecret={security.createdWebhookSecret}
+            webhookCopied={security.webhookCopied}
+            onCopyWebhookSecret={security.handleCopyWebhookSecret}
+            onCreateWebhook={security.handleCreateWebhook}
+            onTestWebhook={security.handleTestWebhook}
+            testingWebhookId={security.testingWebhookId}
+            onDeleteWebhook={security.handleDeleteWebhook}
           />
         )}
 
         {/* 4. PESTAÑA: AUDITORÍA GLOBAL */}
-        {currentTab === 'AUDITORIA' && <AuditTab auditLogs={auditLogs} />}
+        {currentTab === 'AUDITORIA' && (
+          <AuditTab
+            auditLogs={auditLogs}
+            companies={companies}
+            companyFilter={auditCompanyFilter}
+            onCompanyFilterChange={setAuditCompanyFilter}
+            actionFilter={auditActionFilter}
+            onActionFilterChange={setAuditActionFilter}
+            loading={loading}
+            onRefresh={handleRefresh}
+          />
+        )}
 
         <JustiFooter className="mt-8" />
       </div>

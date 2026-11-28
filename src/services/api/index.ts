@@ -1,6 +1,7 @@
 export * from './client';
 export * from './auth.api';
 export * from './catalog.api';
+export * from './inventory.api';
 export * from './crm.api';
 export * from './sales.api';
 export * from './treasury.api';

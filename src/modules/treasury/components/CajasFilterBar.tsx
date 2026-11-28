@@ -12,6 +12,11 @@ interface CajasFilterBarProps {
   onChangeFilterBoxType: (val: string) => void;
   filterStatus: string;
   onChangeFilterStatus: (val: string) => void;
+  fromDate: string;
+  onChangeFromDate: (val: string) => void;
+  toDate: string;
+  onChangeToDate: (val: string) => void;
+  onClearDates: () => void;
   canOperateCash: boolean;
   onNavigateOpenCaja: () => void;
 }
@@ -27,6 +32,11 @@ export const CajasFilterBar: React.FC<CajasFilterBarProps> = ({
   onChangeFilterBoxType,
   filterStatus,
   onChangeFilterStatus,
+  fromDate,
+  onChangeFromDate,
+  toDate,
+  onChangeToDate,
+  onClearDates,
   canOperateCash,
   onNavigateOpenCaja,
 }) => {
@@ -84,6 +94,33 @@ export const CajasFilterBar: React.FC<CajasFilterBarProps> = ({
             <option value="Cerrada">Cerrada</option>
           </select>
         </label>
+        <label className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1 text-slate-700 dark:text-slate-300">
+          <span>Desde:</span>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => onChangeFromDate(e.target.value)}
+            className="rounded border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 px-1.5 py-1 sm:py-0.5 text-xs sm:text-[11px] text-slate-800 dark:text-slate-100 outline-none"
+          />
+        </label>
+        <label className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1 text-slate-700 dark:text-slate-300">
+          <span>Hasta:</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => onChangeToDate(e.target.value)}
+            className="rounded border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 px-1.5 py-1 sm:py-0.5 text-xs sm:text-[11px] text-slate-800 dark:text-slate-100 outline-none"
+          />
+        </label>
+        {(fromDate || toDate) && (
+          <button
+            type="button"
+            onClick={onClearDates}
+            className="rounded border border-slate-400 bg-white px-2 py-1 sm:py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Limpiar fechas
+          </button>
+        )}
       </div>
 
       {canOperateCash && (

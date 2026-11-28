@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useBranding } from '../../context/BrandingContext';
 import {
   ActiveScreen,
@@ -41,6 +41,7 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
     biData,
     openRegisters,
     todayExpenses,
+    lowStockProducts,
     loading,
     error,
     lastUpdated,
@@ -127,6 +128,37 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
                   <BiTopProductsTable data={biData} />
                   <BiStaffLeaderboard data={biData} />
                 </div>
+
+                {lowStockProducts.length > 0 && (
+                  <div className="rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-bold text-amber-900 dark:text-amber-200">
+                          Alerta de Stock Crítico: {lowStockProducts.length}{' '}
+                          producto{lowStockProducts.length === 1 ? '' : 's'} por
+                          debajo del mínimo o agotados
+                        </p>
+                        <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
+                          {lowStockProducts
+                            .slice(0, 4)
+                            .map((p) => `${p.name} (${p.stock} u.)`)
+                            .join(' · ')}
+                          {lowStockProducts.length > 4
+                            ? ` y ${lowStockProducts.length - 4} más`
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('INVENTARIO')}
+                      className="justi-btn-primary shrink-0 py-1.5 px-3 text-[11px] font-bold"
+                    >
+                      Reponer en Inventario
+                    </button>
+                  </div>
+                )}
 
                 <BiQuickActions onNavigate={onNavigate} />
               </div>

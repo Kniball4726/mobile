@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   FileSpreadsheet,
+  Package,
   Receipt,
   ShieldCheck,
   Tag,
@@ -25,6 +26,12 @@ const QUICK_ACTIONS: {
     title: 'Catálogo & Precios',
     subtitle: 'Modificar precios',
     Icon: Tag,
+  },
+  {
+    screen: 'INVENTARIO',
+    title: 'Inventario & Kardex',
+    subtitle: 'Stock y reposiciones',
+    Icon: Package,
   },
   {
     screen: 'USUARIOS',
@@ -59,7 +66,7 @@ export const BiQuickActions: React.FC<BiQuickActionsProps> = ({ onNavigate }) =>
         <ShieldCheck className="h-4 w-4 text-[#1B5E91]" />
         Acciones de Gestión Directa
       </h4>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         {QUICK_ACTIONS.map(({ screen, title, subtitle, Icon }) => (
           <button
             key={screen}

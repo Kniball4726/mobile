@@ -5,6 +5,7 @@ import {
   FileText,
   Layers,
   LineChart,
+  Package,
   ShieldAlert,
   Tag,
   Users,
@@ -55,6 +56,8 @@ function renderAdminIcon(iconKey?: NavMenuItem['iconKey']) {
       return <LineChart className="mr-1 h-3.5 w-3.5 text-amber-300" />;
     case 'tag':
       return <Tag className="mr-1 h-3.5 w-3.5" />;
+    case 'package':
+      return <Package className="mr-1 h-3.5 w-3.5" />;
     case 'user-check':
       return <Users className="mr-1 h-3.5 w-3.5" />;
     default:

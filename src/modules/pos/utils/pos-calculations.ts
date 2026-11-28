@@ -199,3 +199,65 @@ export function buildFiscalOptions(
     : undefined;
 }
 
+export interface SplitPaymentDraft {
+  id: string;
+  paymentLabel: string;
+  backendMethod: 'CASH' | 'CARD' | 'TRANSFER';
+  amountPesos: number;
+}
+
+export interface PaymentBalanceSummary {
+  totalPaidPesos: number;
+  remainingPesos: number;
+  changeDuePesos: number;
+  isCovered: boolean;
+}
+
+/**
+ * Calcula saldo cubierto, faltante y vuelto en pagos únicos o combinados (split payments).
+ */
+export function calculatePaymentBalance(params: {
+  totalPesos: number;
+  splitPayments: SplitPaymentDraft[];
+  cashTenderedPesos?: number | null;
+  isPrimaryCash?: boolean;
+}): PaymentBalanceSummary {
+  const total = Math.max(0, Number(params.totalPesos.toFixed(2)));
+  if (params.splitPayments.length > 0) {
+    const paid = Number(
+      params.splitPayments
+        .reduce((acc, p) => acc + Math.max(0, Number(p.amountPesos) || 0), 0)
+        .toFixed(2),
+    );
+    const diff = Number((paid - total).toFixed(2));
+    return {
+      totalPaidPesos: paid,
+      remainingPesos: diff < 0 ? Math.abs(diff) : 0,
+      changeDuePesos: diff > 0 ? diff : 0,
+      isCovered: paid + 0.005 >= total,
+    };
+  }
+
+  if (
+    params.isPrimaryCash &&
+    typeof params.cashTenderedPesos === 'number' &&
+    params.cashTenderedPesos > 0
+  ) {
+    const tendered = Number(params.cashTenderedPesos.toFixed(2));
+    const diff = Number((tendered - total).toFixed(2));
+    return {
+      totalPaidPesos: tendered,
+      remainingPesos: diff < 0 ? Math.abs(diff) : 0,
+      changeDuePesos: diff > 0 ? diff : 0,
+      isCovered: tendered + 0.005 >= total,
+    };
+  }
+
+  return {
+    totalPaidPesos: total,
+    remainingPesos: 0,
+    changeDuePesos: 0,
+    isCovered: true,
+  };
+}
+

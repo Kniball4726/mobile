@@ -15,16 +15,51 @@ export interface UserSalesSummary {
   totalDiscountPesos: number;
 }
 
+const SALES_PAGE_SIZE = 50;
+
 export function useUserSalesReport(token: string, user: UserProfile) {
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [sellers, setSellers] = useState<UserRecord[]>([]);
-  const [selectedCashierId, setSelectedCashierId] = useState<string>('');
-  const [activeRegisterOnly, setActiveRegisterOnly] = useState<boolean>(true);
+  const [selectedCashierId, setSelectedCashierIdState] = useState<string>('');
+  const [activeRegisterOnly, setActiveRegisterOnlyState] = useState<boolean>(true);
+  const [fromDate, setFromDateState] = useState<string>('');
+  const [toDate, setToDateState] = useState<string>('');
+  const [page, setPage] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
 
   const isAdminOrMaster = user.role === 'ADMIN' || user.role === 'MASTER';
+
+  const setSelectedCashierId = useCallback((id: string) => {
+    setSelectedCashierIdState(id);
+    setPage(1);
+  }, []);
+
+  const setActiveRegisterOnly = useCallback((val: boolean) => {
+    setActiveRegisterOnlyState(val);
+    setPage(1);
+  }, []);
+
+  const setFromDate = useCallback((val: string) => {
+    setFromDateState(val);
+    if (val) setActiveRegisterOnlyState(false);
+    setPage(1);
+  }, []);
+
+  const setToDate = useCallback((val: string) => {
+    setToDateState(val);
+    if (val) setActiveRegisterOnlyState(false);
+    setPage(1);
+  }, []);
+
+  const clearDates = useCallback(() => {
+    setFromDateState('');
+    setToDateState('');
+    setPage(1);
+  }, []);
 
   useEffect(() => {
     if (!isAdminOrMaster) return;
@@ -41,11 +76,22 @@ export function useUserSalesReport(token: string, user: UserProfile) {
     setLoading(true);
     setError(null);
     try {
+      const fromIso = fromDate
+        ? new Date(`${fromDate}T00:00:00`).toISOString()
+        : undefined;
+      const toIso = toDate
+        ? new Date(`${toDate}T23:59:59.999`).toISOString()
+        : undefined;
       const list = await SalesApi.listSales(
         token,
         isAdminOrMaster ? selectedCashierId : undefined,
-        100,
+        SALES_PAGE_SIZE,
         activeRegisterOnly,
+        {
+          from: fromIso,
+          to: toIso,
+          page,
+        },
       );
       setSales(list);
     } catch (err: unknown) {
@@ -58,7 +104,15 @@ export function useUserSalesReport(token: string, user: UserProfile) {
     } finally {
       setLoading(false);
     }
-  }, [token, isAdminOrMaster, selectedCashierId, activeRegisterOnly]);
+  }, [
+    token,
+    isAdminOrMaster,
+    selectedCashierId,
+    activeRegisterOnly,
+    fromDate,
+    toDate,
+    page,
+  ]);
 
   useEffect(() => {
     loadSales();
@@ -139,6 +193,44 @@ export function useUserSalesReport(token: string, user: UserProfile) {
     });
   }, [filteredSales, sellerMap, user.fullName, user.branch]);
 
+  const cancelSale = useCallback(
+    async (sale: SaleRecord) => {
+      if (!isAdminOrMaster || sale.status === 'CANCELLED') return;
+      const reason = window.prompt(
+        `Motivo de anulación para el comprobante ${sale.receiptNumber}:`,
+        'Anulación solicitada por administración',
+      );
+      if (reason === null) return;
+
+      setCancellingId(sale._id);
+      setError(null);
+      setActionMsg(null);
+      try {
+        const res = await SalesApi.cancelSale(
+          token,
+          sale._id,
+          reason.trim() || undefined,
+        );
+        const ncCae = res.sale?.afipCreditNote?.cae;
+        setActionMsg(
+          ncCae
+            ? `Venta ${sale.receiptNumber} anulada y Nota de Crédito AFIP emitida (CAE: ${ncCae}).`
+            : res.afipCreditNoteError
+              ? `Venta ${sale.receiptNumber} anulada (Nota de Crédito AFIP pendiente: ${res.afipCreditNoteError}).`
+              : `Venta ${sale.receiptNumber} anulada con reversión ACID de stock y caja.`,
+        );
+        await loadSales();
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, 'No se pudo anular la venta.'));
+      } finally {
+        setCancellingId(null);
+      }
+    },
+    [isAdminOrMaster, loadSales, token],
+  );
+
+  const hasNextPage = sales.length >= SALES_PAGE_SIZE;
+
   return {
     isAdminOrMaster,
     sellers,
@@ -147,13 +239,24 @@ export function useUserSalesReport(token: string, user: UserProfile) {
     setSelectedCashierId,
     activeRegisterOnly,
     setActiveRegisterOnly,
+    fromDate,
+    setFromDate,
+    toDate,
+    setToDate,
+    clearDates,
+    page,
+    setPage,
+    hasNextPage,
     searchQuery,
     setSearchQuery,
     loading,
+    cancellingId,
     error,
+    actionMsg,
     filteredSales,
     summary,
     loadSales,
     exportCsv,
+    cancelSale,
   };
 }

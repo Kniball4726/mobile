@@ -102,11 +102,12 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
             <label className="sm:w-20 font-semibold text-slate-700 dark:text-slate-200">
               Vendedor:
             </label>
-            <select className="justi-select w-full sm:w-52 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 dark:border-slate-700">
-              <option>{user.fullName}</option>
-              <option>Gregory Rodriguez</option>
-              <option>Daniel Cajero</option>
-            </select>
+            <input
+              type="text"
+              readOnly
+              value={user.fullName}
+              className="justi-input w-full sm:w-52 bg-slate-100 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-100 dark:border-slate-700 cursor-default"
+            />
           </div>
         </div>
 

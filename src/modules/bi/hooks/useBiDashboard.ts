@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BusinessIntelligenceData,
   CashOperationRecord,
   CashRegisterRecord,
+  ProductItem,
 } from '../../../types/domain.types';
-import { SalesApi, TreasuryApi } from '../../../services/api.service';
+import {
+  CatalogApi,
+  SalesApi,
+  TreasuryApi,
+} from '../../../services/api.service';
 import { getErrorMessage } from '../../../utils/error-handler';
+import { subscribeCompanyChange } from '../../../utils/tenant-events';
+import { getProductStockStatus } from '../../products/utils/product-price';
 
 export type BiActiveTab = 'BI' | 'SUPERVISION';
 export type BiTimeRange = 'today' | '7d' | '30d' | 'all';
@@ -18,6 +25,7 @@ export function useBiDashboard(token: string) {
   const [biData, setBiData] = useState<BusinessIntelligenceData | null>(null);
   const [openRegisters, setOpenRegisters] = useState<CashRegisterRecord[]>([]);
   const [operations, setOperations] = useState<CashOperationRecord[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('');
@@ -26,14 +34,18 @@ export function useBiDashboard(token: string) {
     setLoading(true);
     setError(null);
     try {
-      const [biRes, regRes, opsRes] = await Promise.all([
+      const [biRes, regRes, opsRes, prodRes] = await Promise.all([
         SalesApi.getBusinessIntelligence(token, timeRange, branchFilter),
         TreasuryApi.listRegisters(token, '').catch(() => []),
         TreasuryApi.listOperations(token, '').catch(() => []),
+        CatalogApi.listProducts(token, { includeInactive: false }).catch(
+          () => [],
+        ),
       ]);
       setBiData(biRes);
       setOpenRegisters(regRes.filter((r) => r.status === 'ABIERTA'));
       setOperations(opsRes);
+      setProducts(prodRes);
       setLastUpdated(
         new Date().toLocaleTimeString('es-AR', {
           hour: '2-digit',
@@ -56,6 +68,15 @@ export function useBiDashboard(token: string) {
   useEffect(() => {
     loadAllData();
   }, [loadAllData]);
+
+  const loadAllDataRef = useRef(loadAllData);
+  loadAllDataRef.current = loadAllData;
+
+  useEffect(() => {
+    return subscribeCompanyChange(() => {
+      void loadAllDataRef.current();
+    });
+  }, []);
 
   const handleCloseRegisterAdmin = useCallback(
     async (registerId: string, cashierName: string) => {
@@ -89,6 +110,14 @@ export function useBiDashboard(token: string) {
     [operations],
   );
 
+  const lowStockProducts = useMemo(
+    () =>
+      products
+        .filter((p) => p.isActive && getProductStockStatus(p).isLowOrOut)
+        .sort((a, b) => a.stock - b.stock),
+    [products],
+  );
+
   return {
     activeTab,
     setActiveTab,
@@ -99,6 +128,7 @@ export function useBiDashboard(token: string) {
     biData,
     openRegisters,
     todayExpenses,
+    lowStockProducts,
     loading,
     error,
     lastUpdated,

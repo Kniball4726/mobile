@@ -10,6 +10,7 @@ import {
   UserProfile,
 } from '../../types/domain.types';
 import { BrandLogo } from './BrandLogo';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import { DesktopNavMenus, OpenTopbarMenu } from './DesktopNavMenus';
 import { MobileBottomNav } from './MobileBottomNav';
 import { getNavPermissions } from './navigation.config';
@@ -26,6 +27,10 @@ export interface JustiTopbarProps {
   isCajaOpen: boolean;
   isDark?: boolean;
   onToggleDarkMode?: () => void;
+  onTokensUpdated?: (tokens: {
+    accessToken: string;
+    refreshToken: string;
+  }) => void;
   onNavigate: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
   onLogout: () => void;
 }
@@ -37,11 +42,13 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
   isCajaOpen,
   isDark = false,
   onToggleDarkMode,
+  onTokensUpdated,
   onNavigate,
   onLogout,
 }) => {
   const { branding } = useBranding();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isChangePwdOpen, setIsChangePwdOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenTopbarMenu>(null);
   const { isOnline, pendingCount, isSyncing, syncNow } = useNetworkStatus();
   const navRef = useRef<HTMLDivElement | null>(null);
@@ -158,6 +165,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
                 setOpenMenu(openMenu === 'USER' ? null : 'USER')
               }
               onClose={() => setOpenMenu(null)}
+              onChangePassword={token ? () => setIsChangePwdOpen(true) : undefined}
               onLogout={onLogout}
             />
           </div>
@@ -174,9 +182,18 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
         selectedCompanyId={selectedCompanyId}
         onSelectCompany={selectCompany}
         onToggleDarkMode={onToggleDarkMode}
+        onChangePassword={token ? () => setIsChangePwdOpen(true) : undefined}
         onClose={() => setIsDrawerOpen(false)}
         onNavigate={onNavigate}
         onLogout={onLogout}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePwdOpen}
+        token={token}
+        userEmail={user.email}
+        onTokensUpdated={onTokensUpdated}
+        onClose={() => setIsChangePwdOpen(false)}
       />
 
       <MobileBottomNav

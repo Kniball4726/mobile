@@ -28,6 +28,7 @@ interface NavigationDrawerProps {
   selectedCompanyId?: string;
   onSelectCompany?: (companyId: string) => void;
   onToggleDarkMode?: () => void;
+  onChangePassword?: () => void;
   onClose: () => void;
   onNavigate: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
   onLogout: () => void;
@@ -71,6 +72,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   selectedCompanyId = '',
   onSelectCompany,
   onToggleDarkMode,
+  onChangePassword,
   onClose,
   onNavigate,
   onLogout,
@@ -175,6 +177,14 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           <DrawerFooter
             isDark={isDark}
             onToggleDarkMode={onToggleDarkMode}
+            onChangePassword={
+              onChangePassword
+                ? () => {
+                    onClose();
+                    onChangePassword();
+                  }
+                : undefined
+            }
             onLogout={() => {
               onClose();
               onLogout();

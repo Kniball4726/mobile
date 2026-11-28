@@ -21,6 +21,7 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [detectorUnsupported, setDetectorUnsupported] = useState(false);
   const [manualCode, setManualCode] = useState('');
 
   useEffect(() => {
@@ -32,6 +33,28 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
 
     async function startCamera() {
       setCameraError(null);
+      setDetectorUnsupported(false);
+
+      const AnyWindow = window as unknown as {
+        BarcodeDetector?: new (opts: { formats: string[] }) => {
+          detect: (
+            video: HTMLVideoElement,
+          ) => Promise<Array<{ rawValue: string }>>;
+        };
+      };
+
+      const hasNativeDetector = typeof AnyWindow.BarcodeDetector === 'function';
+      if (!hasNativeDetector) {
+        setDetectorUnsupported(true);
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError(
+          'Este navegador no habilitó acceso a cámara. Ingresa el código EAN-13 / SKU abajo o usa un lector USB/Bluetooth.',
+        );
+        return;
+      }
+
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment' },
@@ -42,16 +65,7 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
           await videoRef.current.play();
         }
 
-        // Uso de BarcodeDetector nativo en Chrome Android / Safari iOS moderno
-        const AnyWindow = window as unknown as {
-          BarcodeDetector?: new (opts: { formats: string[] }) => {
-            detect: (
-              video: HTMLVideoElement,
-            ) => Promise<Array<{ rawValue: string }>>;
-          };
-        };
-
-        if (AnyWindow.BarcodeDetector) {
+        if (hasNativeDetector && AnyWindow.BarcodeDetector) {
           const detector = new AnyWindow.BarcodeDetector({
             formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'],
           });
@@ -77,7 +91,7 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
         }
       } catch {
         setCameraError(
-          'No se pudo acceder a la cámara o el permiso fue denegado. Puedes usar los códigos de prueba o ingresar el EAN-13 manualmente.',
+          'No se pudo acceder a la cámara o el permiso fue denegado. Ingresa el código EAN-13 o SKU manualmente.',
         );
       }
     }
@@ -133,6 +147,14 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
             </div>
           </div>
 
+          {detectorUnsupported && !cameraError && (
+            <div className="rounded border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900">
+              Tu navegador (ej. Safari iOS o Firefox) no expone{' '}
+              <code>BarcodeDetector</code> nativo para lectura automática por video.
+              Podés escribir o pegar el código EAN-13 / SKU debajo o usar un lector Bluetooth/USB.
+            </div>
+          )}
+
           {cameraError && (
             <div className="justi-alert-error text-xs">{cameraError}</div>
           )}
@@ -162,33 +184,35 @@ export const CameraBarcodeModal: React.FC<CameraBarcodeModalProps> = ({
             </button>
           </form>
 
-          {/* Simulador rápido con productos de ejemplo */}
-          <div className="rounded border border-[#B8D4EC] bg-white p-2.5">
-            <div className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-[#1B5E91]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Simular lectura rápida (Catálogo Demostrativo):</span>
+          {/* Simulador rápido solo en entorno de desarrollo */}
+          {import.meta.env.DEV && (
+            <div className="rounded border border-[#B8D4EC] bg-white p-2.5">
+              <div className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-[#1B5E91]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Simular lectura rápida (Solo Desarrollo):</span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {SAMPLE_DEMO_BARCODES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => {
+                      onDetected(item.code);
+                      onClose();
+                    }}
+                    className="flex items-center justify-between rounded border border-[#9CC2E5] bg-[#E8F2FC] px-2.5 py-1.5 text-left text-xs hover:bg-[#D3E7F8]"
+                  >
+                    <span className="font-semibold text-[#1B5E91]">
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-600">
+                      {item.code}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-1.5">
-              {SAMPLE_DEMO_BARCODES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => {
-                    onDetected(item.code);
-                    onClose();
-                  }}
-                  className="flex items-center justify-between rounded border border-[#9CC2E5] bg-[#E8F2FC] px-2.5 py-1.5 text-left text-xs hover:bg-[#D3E7F8]"
-                >
-                  <span className="font-semibold text-[#1B5E91]">
-                    {item.label}
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-600">
-                    {item.code}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { JustiFooter } from '../../components/JustiFooter';
+import { CategoriesManagerModal } from './components/CategoriesManagerModal';
 import { ProductFilterBar } from './components/ProductFilterBar';
 import { ProductFormModal } from './components/ProductFormModal';
 import { ProductList } from './components/ProductList';
@@ -18,6 +19,7 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
   onProductUpdated,
 }) => {
   const catalog = useProductsCatalog(token, onProductUpdated);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
 
   const quickPrice = useProductQuickPrice({
     token,
@@ -37,7 +39,7 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
   });
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
+    <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
       <div className="justi-title-strip flex items-center justify-between">
         <span>Gestión de Catálogo y Modificación de Precios</span>
         <span className="text-[11px] font-normal opacity-90 hidden sm:inline">
@@ -59,13 +61,17 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
           categories={catalog.categories}
           includeInactive={catalog.includeInactive}
           setIncludeInactive={catalog.setIncludeInactive}
+          onlyLowStock={catalog.onlyLowStock}
+          setOnlyLowStock={catalog.setOnlyLowStock}
+          lowStockCount={catalog.lowStockCount}
           loading={catalog.loading}
           onRefresh={catalog.loadData}
+          onManageCategories={() => setIsCategoriesOpen(true)}
           onNewProduct={productForm.openNewProductModal}
         />
 
         <ProductList
-          products={catalog.products}
+          products={catalog.visibleProducts}
           categoriesMap={catalog.categoriesMap}
           loading={catalog.loading}
           onOpenQuickPrice={quickPrice.openQuickPriceModal}
@@ -112,6 +118,17 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
         saving={productForm.savingFull}
         onSave={productForm.handleSaveFullProduct}
         onClose={productForm.closeFullModal}
+      />
+
+      <CategoriesManagerModal
+        isOpen={isCategoriesOpen}
+        token={token}
+        categories={catalog.categories}
+        onChanged={async () => {
+          await catalog.loadData();
+          onProductUpdated?.();
+        }}
+        onClose={() => setIsCategoriesOpen(false)}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pencil, Search } from 'lucide-react';
+import { formatIvaConditionLabel } from '../../../constants/fiscal.constants';
 import { BranchType, CustomerItem } from '../../../types/domain.types';
 import {
   formatCustomerCaptureDate,
@@ -78,7 +79,16 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
               <td className="py-1.5 px-2 font-semibold text-slate-900">
                 {customer.fullName}
               </td>
-              <td className="py-1.5 px-2">CONSUMIDOR FINAL</td>
+              <td className="py-1.5 px-2">
+                <div className="font-semibold text-slate-800">
+                  {formatIvaConditionLabel(customer.ivaCondition)}
+                </div>
+                {(customer.taxId || customer.dni) && (
+                  <div className="text-[10px] font-mono text-slate-500">
+                    {customer.taxId ? `CUIT ${customer.taxId}` : `DNI ${customer.dni}`}
+                  </div>
+                )}
+              </td>
               <td className="py-1.5 px-2">
                 <a
                   href={`mailto:${customer.email}`}

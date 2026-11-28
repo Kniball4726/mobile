@@ -44,7 +44,8 @@ export interface NavMenuItem {
     | 'plus-circle'
     | 'arrow-lr'
     | 'line-chart'
-    | 'tag';
+    | 'tag'
+    | 'package';
   iconClassName?: string;
 }
 
@@ -187,6 +188,14 @@ export const ADMIN_SHORTCUT_ITEMS: NavMenuItem[] = [
     screen: 'PRODUCTOS',
     iconKey: 'tag',
     iconClassName: 'text-amber-600 dark:text-amber-400',
+  },
+  {
+    id: 'admin-inventario',
+    label: 'Inventario',
+    drawerLabel: 'Inventario y Kardex',
+    screen: 'INVENTARIO',
+    iconKey: 'package',
+    iconClassName: 'text-emerald-600 dark:text-emerald-400',
   },
   {
     id: 'admin-usuarios',

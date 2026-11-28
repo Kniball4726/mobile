@@ -11,11 +11,20 @@ export function useNetworkStatus() {
   const [pendingCount, setPendingCount] = useState<number>(() =>
     OfflineSyncService.getPendingCount(),
   );
+  const [queueItems, setQueueItems] = useState<OfflineSaleItem[]>(() =>
+    OfflineSyncService.getQueue().filter(
+      (i) => i.status === 'PENDING' || i.status === 'FAILED',
+    ),
+  );
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncStatusMessage, setSyncStatusMessage] = useState<string | null>(null);
 
   const refreshPendingCount = useCallback(() => {
-    setPendingCount(OfflineSyncService.getPendingCount());
+    const items = OfflineSyncService.getQueue().filter(
+      (i) => i.status === 'PENDING' || i.status === 'FAILED',
+    );
+    setQueueItems(items);
+    setPendingCount(items.length);
   }, []);
 
   useEffect(() => {
@@ -75,12 +84,22 @@ export function useNetworkStatus() {
     [isOnline, isSyncing, refreshPendingCount],
   );
 
+  const removeQueueItem = useCallback(
+    (id: string) => {
+      OfflineSyncService.removeSale(id);
+      refreshPendingCount();
+    },
+    [refreshPendingCount],
+  );
+
   return {
     isOnline,
     pendingCount,
+    queueItems,
     isSyncing,
     syncStatusMessage,
     syncNow,
+    removeQueueItem,
     refreshPendingCount,
   };
 }

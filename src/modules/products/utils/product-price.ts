@@ -32,3 +32,16 @@ export function parsePriceToCents(raw: string): number | null {
 export function parseOptionalCostToCents(raw: string): number {
   return pesosToCents(parseFloat(raw) || 0);
 }
+
+export function getProductStockStatus(product: ProductItem) {
+  const isTracked = product.trackInventory !== false;
+  const minAlert = product.minStockAlert ?? 5;
+  const isOut = isTracked && product.stock <= 0;
+  const isLow = isTracked && product.stock > 0 && product.stock <= minAlert;
+  return {
+    isTracked,
+    isOut,
+    isLow,
+    isLowOrOut: isOut || isLow,
+  };
+}

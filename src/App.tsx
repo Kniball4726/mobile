@@ -1,7 +1,9 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppScreenRouter } from './components/layout/AppScreenRouter';
 import { JustiTopbar } from './components/navigation/JustiTopbar';
-import { useAppNavigation } from './hooks/useAppNavigation';
+import { useBranding } from './context/BrandingContext';
+import { readScreenFromHash, useAppNavigation } from './hooks/useAppNavigation';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useCatalogSync } from './hooks/useCatalogSync';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
@@ -9,6 +11,7 @@ import { useTheme } from './hooks/useTheme';
 import { useTreasuryState } from './hooks/useTreasuryState';
 import { LoginView } from './modules/auth/LoginView';
 import { ActiveScreen } from './types/domain.types';
+import { subscribeCompanyChange } from './utils/tenant-events';
 
 const JustiHelpBot = lazy(() =>
   import('./components/help-bot/JustiHelpBot').then((m) => ({
@@ -18,8 +21,11 @@ const JustiHelpBot = lazy(() =>
 
 export const App: React.FC = () => {
   const { isDark, toggleDarkMode } = useTheme();
-  const [activeScreen, setActiveScreen] = useState<ActiveScreen>('BIENVENIDO');
-  const { session, handleLoginSuccess, handleLogout } =
+  const { reloadBranding } = useBranding();
+  const [activeScreen, setActiveScreen] = useState<ActiveScreen>(() =>
+    readScreenFromHash(),
+  );
+  const { session, handleLoginSuccess, handleLogout, handleTokensUpdated } =
     useAuthSession(setActiveScreen);
   const { isOnline, pendingCount, syncNow } = useNetworkStatus();
 
@@ -51,10 +57,32 @@ export const App: React.FC = () => {
   }, [isOnline, session?.accessToken, pendingCount, syncNow]);
 
   useEffect(() => {
-    if (session?.accessToken && session.user.role !== 'CRM') {
+    if (!session) {
+      void reloadBranding();
+      return;
+    }
+    if (session.user.role !== 'MASTER' && session.user.companyId) {
+      void reloadBranding(session.user.companyId);
+    }
+    if (session.accessToken && session.user.role !== 'CRM') {
       syncCatalog(session.accessToken);
       syncTreasury(session.accessToken);
     }
+  }, [
+    session?.accessToken,
+    session?.user.role,
+    session?.user.companyId,
+    syncCatalog,
+    syncTreasury,
+    reloadBranding,
+  ]);
+
+  useEffect(() => {
+    if (!session?.accessToken || session.user.role !== 'MASTER') return;
+    return subscribeCompanyChange(() => {
+      void syncCatalog(session.accessToken, true);
+      void syncTreasury(session.accessToken);
+    });
   }, [session?.accessToken, session?.user.role, syncCatalog, syncTreasury]);
 
   if (!session) {
@@ -77,37 +105,40 @@ export const App: React.FC = () => {
         isCajaOpen={isVentasSucursalOpen}
         isDark={isDark}
         onToggleDarkMode={toggleDarkMode}
+        onTokensUpdated={handleTokensUpdated}
         onNavigate={navigation.handleNavigate}
         onLogout={handleLogout}
       />
 
       <main className="flex-1">
-        <AppScreenRouter
-          session={session}
-          userBranch={userBranch}
-          activeScreen={navigation.activeScreen}
-          tesoreriaTab={navigation.tesoreriaTab}
-          masterTab={navigation.masterTab}
-          products={products}
-          categories={categories}
-          registers={registers}
-          operations={operations}
-          activeCashierRegister={activeCashierRegister}
-          isVentasSucursalOpen={isVentasSucursalOpen}
-          selectedCustomerForSale={navigation.selectedCustomerForSale}
-          consumidorFinalMode={navigation.consumidorFinalMode}
-          autoCloseRegisterId={navigation.autoCloseRegisterId}
-          onChangeTesoreriaTab={navigation.setTesoreriaTab}
-          onChangeMasterTab={navigation.setMasterTab}
-          onSetAutoCloseRegisterId={navigation.setAutoCloseRegisterId}
-          onNavigate={navigation.handleNavigate}
-          onSelectCustomerForSale={navigation.selectCustomerForSale}
-          onSyncCatalog={() => syncCatalog(session.accessToken)}
-          onOpenRegister={handleOpenRegister}
-          onCloseRegister={handleCloseRegister}
-          onRegisterOperation={handleRegisterOperation}
-          onSaleCompleted={handleSaleCompleted}
-        />
+        <ErrorBoundary onResetHome={() => navigation.handleNavigate('BIENVENIDO')}>
+          <AppScreenRouter
+            session={session}
+            userBranch={userBranch}
+            activeScreen={navigation.activeScreen}
+            tesoreriaTab={navigation.tesoreriaTab}
+            masterTab={navigation.masterTab}
+            products={products}
+            categories={categories}
+            registers={registers}
+            operations={operations}
+            activeCashierRegister={activeCashierRegister}
+            isVentasSucursalOpen={isVentasSucursalOpen}
+            selectedCustomerForSale={navigation.selectedCustomerForSale}
+            consumidorFinalMode={navigation.consumidorFinalMode}
+            autoCloseRegisterId={navigation.autoCloseRegisterId}
+            onChangeTesoreriaTab={navigation.setTesoreriaTab}
+            onChangeMasterTab={navigation.setMasterTab}
+            onSetAutoCloseRegisterId={navigation.setAutoCloseRegisterId}
+            onNavigate={navigation.handleNavigate}
+            onSelectCustomerForSale={navigation.selectCustomerForSale}
+            onSyncCatalog={() => syncCatalog(session.accessToken)}
+            onOpenRegister={handleOpenRegister}
+            onCloseRegister={handleCloseRegister}
+            onRegisterOperation={handleRegisterOperation}
+            onSaleCompleted={handleSaleCompleted}
+          />
+        </ErrorBoundary>
       </main>
 
       {/* Asistente interactivo por roles JustiBot */}

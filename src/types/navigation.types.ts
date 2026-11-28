@@ -5,6 +5,7 @@ export type ActiveScreen =
   | 'CLIENTES'
   | 'APERTURA_CAJA'
   | 'PRODUCTOS'
+  | 'INVENTARIO'
   | 'USUARIOS'
   | 'MASTER_CONTROL';
 

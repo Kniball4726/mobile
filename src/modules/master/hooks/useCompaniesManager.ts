@@ -101,6 +101,41 @@ export function useCompaniesManager(token: string) {
     [token, showTransientSuccess],
   );
 
+  const handleTogglePosPause = useCallback(
+    async (company: CompanyRecord) => {
+      const nextPaused = !company.posPaused;
+      let reason: string | null = null;
+      if (nextPaused) {
+        const promptReason = window.prompt(
+          `Motivo para pausar el POS de "${company.name}" (ej. Inventario anual):`,
+          'Inventario en curso',
+        );
+        if (promptReason === null) return;
+        reason = promptReason.trim() || 'Inventario / mantenimiento en curso';
+      }
+      try {
+        const updated = await MasterApi.updateCompany(token, company._id, {
+          posPaused: nextPaused,
+          posPausedReason: nextPaused ? reason : null,
+        });
+        setCompanies((prev) =>
+          prev.map((c) => (c._id === updated._id ? updated : c)),
+        );
+        showTransientSuccess(
+          nextPaused
+            ? `POS de "${company.name}" pausado temporalmente.`
+            : `POS de "${company.name}" reanudado.`,
+          3500,
+        );
+      } catch (err: unknown) {
+        setError(
+          getErrorMessage(err, 'No se pudo cambiar el estado POS de la empresa.'),
+        );
+      }
+    },
+    [token, showTransientSuccess],
+  );
+
   const handleCreateCompany = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -152,6 +187,7 @@ export function useCompaniesManager(token: string) {
     updateField,
     fetchCompanies,
     handleToggleStatus,
+    handleTogglePosPause,
     handleCreateCompany,
   };
 }

@@ -1,6 +1,10 @@
 import React from 'react';
 import { Building2, Sparkles, X } from 'lucide-react';
-import { BranchType, CustomerItem } from '../../../types/domain.types';
+import {
+  BranchType,
+  CustomerItem,
+  CustomerIvaCondition,
+} from '../../../types/domain.types';
 import { isValidEmail } from '../utils/email-builder';
 import { CustomerDiscountSelector } from './CustomerDiscountSelector';
 import { CustomerEmailField } from './CustomerEmailField';
@@ -12,6 +16,12 @@ interface CustomerModalProps {
   setFormFullName: (val: string) => void;
   formEmail: string;
   setFormEmail: (val: string) => void;
+  formDni: string;
+  setFormDni: (val: string) => void;
+  formTaxId: string;
+  setFormTaxId: (val: string) => void;
+  formIvaCondition: CustomerIvaCondition;
+  setFormIvaCondition: (val: CustomerIvaCondition) => void;
   formDiscount: string;
   setFormDiscount: (val: string) => void;
   selectedBranch: BranchType;
@@ -30,6 +40,12 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   setFormFullName,
   formEmail,
   setFormEmail,
+  formDni,
+  setFormDni,
+  formTaxId,
+  setFormTaxId,
+  formIvaCondition,
+  setFormIvaCondition,
   formDiscount,
   setFormDiscount,
   selectedBranch,
@@ -108,6 +124,56 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             value={formDiscount}
             onChange={setFormDiscount}
           />
+
+          {/* Datos Fiscales / AFIP */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-xs font-bold text-[#1B5E91] dark:text-sky-300 mb-1">
+                DNI (opcional):
+              </label>
+              <input
+                type="text"
+                maxLength={20}
+                value={formDni}
+                onChange={(e) => setFormDni(e.target.value)}
+                placeholder="Ej: 35123456"
+                className="justi-input w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#1B5E91] dark:text-sky-300 mb-1">
+                CUIT / CUIL (Factura A):
+              </label>
+              <input
+                type="text"
+                maxLength={20}
+                value={formTaxId}
+                onChange={(e) => setFormTaxId(e.target.value)}
+                placeholder="Ej: 20351234567"
+                className="justi-input w-full"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#1B5E91] dark:text-sky-300 mb-1">
+              Condición frente al IVA:
+            </label>
+            <select
+              value={formIvaCondition}
+              onChange={(e) =>
+                setFormIvaCondition(e.target.value as CustomerIvaCondition)
+              }
+              className="justi-select w-full font-semibold"
+            >
+              <option value="CONSUMIDOR_FINAL">Consumidor Final</option>
+              <option value="MONOTRIBUTO">Monotributo</option>
+              <option value="RESPONSABLE_INSCRIPTO">
+                Responsable Inscripto (Factura A)
+              </option>
+              <option value="EXENTO">Sujeto Exento</option>
+            </select>
+          </div>
 
           {/* Nota Informativa */}
           <div className="rounded border border-[#9CC2E5] dark:border-slate-700 bg-[#DCEAF7] dark:bg-slate-800/60 p-2 text-[11px] text-[#1B5E91] dark:text-sky-300">

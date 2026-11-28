@@ -4,6 +4,7 @@ import { formatPesos } from '../../../utils/formatters';
 import {
   getProductDisplayCost,
   getProductDisplayPrice,
+  getProductStockStatus,
 } from '../utils/product-price';
 import { ProductRowActions } from './ProductRowActions';
 
@@ -96,15 +97,36 @@ export const ProductDesktopTable: React.FC<ProductDesktopTableProps> = ({
                     ${formatPesos(displayCost)}
                   </td>
                   <td className="py-1.5 px-2 text-center">
-                    <span
-                      className={`font-semibold ${
-                        p.stock <= (p.minStockAlert || 5)
-                          ? 'text-amber-700'
-                          : 'text-slate-800'
-                      }`}
-                    >
-                      {p.stock} {p.unit || 'u.'}
-                    </span>
+                    {(() => {
+                      const { isOut, isLow, isLowOrOut } =
+                        getProductStockStatus(p);
+                      return (
+                        <div className="inline-flex items-center gap-1">
+                          <span
+                            className={`font-semibold ${
+                              isOut
+                                ? 'text-red-700'
+                                : isLow
+                                  ? 'text-amber-700'
+                                  : 'text-slate-800'
+                            }`}
+                          >
+                            {p.stock} {p.unit || 'u.'}
+                          </span>
+                          {isLowOrOut && (
+                            <span
+                              className={`rounded px-1 py-0.5 text-[9px] font-bold ${
+                                isOut
+                                  ? 'bg-red-100 text-red-800 border border-red-300'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-300'
+                              }`}
+                            >
+                              {isOut ? 'SIN STOCK' : 'BAJO'}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="py-1.5 px-2 text-center">
                     <span

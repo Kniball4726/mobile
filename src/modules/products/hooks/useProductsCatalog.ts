@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CatalogApi } from '../../../services/api.service';
 import { CategoryItem, ProductItem } from '../../../types/domain.types';
 import { getErrorMessage } from '../../../utils/error-handler';
+import { getProductStockStatus } from '../utils/product-price';
 
 export function useProductsCatalog(
   token: string,
@@ -13,6 +14,7 @@ export function useProductsCatalog(
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [includeInactive, setIncludeInactive] = useState(false);
+  const [onlyLowStock, setOnlyLowStock] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -80,8 +82,25 @@ export function useProductsCatalog(
     [token, loadData, onProductUpdated],
   );
 
+  const lowStockCount = useMemo(
+    () =>
+      products.filter((p) => p.isActive && getProductStockStatus(p).isLowOrOut)
+        .length,
+    [products],
+  );
+
+  const visibleProducts = useMemo(
+    () =>
+      onlyLowStock
+        ? products.filter((p) => getProductStockStatus(p).isLowOrOut)
+        : products,
+    [products, onlyLowStock],
+  );
+
   return {
     products,
+    visibleProducts,
+    lowStockCount,
     categories,
     categoriesMap,
     loading,
@@ -91,6 +110,8 @@ export function useProductsCatalog(
     setSelectedCategory,
     includeInactive,
     setIncludeInactive,
+    onlyLowStock,
+    setOnlyLowStock,
     error,
     setError,
     successMsg,

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Receipt } from 'lucide-react';
+import { Ban, Printer, Receipt } from 'lucide-react';
+import { useBranding } from '../../../context/BrandingContext';
 import {
   SaleRecord,
   UserProfile,
@@ -10,6 +11,7 @@ import {
   formatDateTimeAR,
   formatPesos,
 } from '../../../utils/formatters';
+import { printThermalReceipt } from '../../../utils/receipt-printer';
 import { SaleAfipBadge } from './SaleAfipBadge';
 
 interface SalesHistoryDesktopTableProps {
@@ -17,6 +19,9 @@ interface SalesHistoryDesktopTableProps {
   sellerMap: Map<string, UserRecord>;
   user: UserProfile;
   activeRegisterOnly: boolean;
+  canCancel?: boolean;
+  cancellingId?: string | null;
+  onCancelSale?: (sale: SaleRecord) => void;
 }
 
 export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> = ({
@@ -24,7 +29,39 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
   sellerMap,
   user,
   activeRegisterOnly,
+  canCancel = false,
+  cancellingId = null,
+  onCancelSale,
 }) => {
+  const { branding } = useBranding();
+
+  const handlePrint = (sale: SaleRecord) => {
+    const seller = sale.cashierSnapshot || sellerMap.get(sale.cashierId);
+    printThermalReceipt({
+      brandName: branding.companyName || 'JustiMobile',
+      legalName: branding.legalName || undefined,
+      cuit: branding.cuit || null,
+      branch: seller?.branch || user.branch || 'LOCALES',
+      receiptNumber: sale.receiptNumber,
+      dateFormatted: formatDateTimeAR(sale.createdAt),
+      customerLabel: sale.customerSnapshot?.fullName || 'Consumidor Final',
+      cashierName: seller?.fullName || user.fullName,
+      items: sale.items.map((i) => ({
+        name: i.name,
+        sku: i.sku,
+        quantity: i.quantity,
+        unitPricePesos: centsToPesos(i.unitPriceCents),
+        lineTotalPesos: centsToPesos(i.lineSubtotalCents),
+      })),
+      discountApplied: sale.discountPercentageApplied,
+      totalPesos: centsToPesos(sale.totalCents),
+      payments: (sale.payments || []).map((p) => ({
+        label: p.reference || p.method,
+        amountPesos: centsToPesos(p.amountCents),
+      })),
+      afipInvoice: sale.afipCreditNote ?? sale.afipInvoice ?? null,
+    });
+  };
   return (
     <div className="hidden md:block border border-[#80AED8] bg-white overflow-x-auto">
       <div className="bg-[#4E8EC2] px-3 py-1.5 text-white flex items-center justify-between text-xs">
@@ -45,13 +82,14 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
             <th className="py-2 px-2.5 text-center">Dto. CRM</th>
             <th className="py-2 px-2.5 text-right">Total Cobrado</th>
             <th className="py-2 px-2.5 text-center">Estado</th>
+            <th className="py-2 px-2.5 text-right">Acciones</th>
           </tr>
         </thead>
         <tbody>
           {sales.length === 0 ? (
             <tr className="bg-[#E5E5F7]">
               <td
-                colSpan={9}
+                colSpan={10}
                 className="py-6 px-3 text-center text-slate-600 space-y-1"
               >
                 <p className="font-bold text-slate-800">
@@ -83,7 +121,11 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
                 >
                   <td className="py-2 px-2.5 font-mono font-bold text-[#1B5E91]">
                     <div>{sale.receiptNumber}</div>
-                    <SaleAfipBadge afipInvoice={sale.afipInvoice} variant="desktop" />
+                    <SaleAfipBadge
+                      afipInvoice={sale.afipInvoice}
+                      afipCreditNote={sale.afipCreditNote}
+                      variant="desktop"
+                    />
                   </td>
                   <td className="py-2 px-2.5 whitespace-nowrap">
                     {formatDateTimeAR(sale.createdAt)}
@@ -124,6 +166,31 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
                     >
                       {sale.status === 'COMPLETED' ? 'COMPLETADA' : 'ANULADA'}
                     </span>
+                  </td>
+                  <td className="py-2 px-2.5 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handlePrint(sale)}
+                        title="Imprimir / Guardar PDF del Ticket"
+                        className="px-2 py-1 rounded border border-[#1B5E91] text-[#1B5E91] hover:bg-sky-50 font-bold text-[10px] inline-flex items-center gap-1"
+                      >
+                        <Printer className="h-3 w-3" />
+                        <span>Ticket</span>
+                      </button>
+                      {canCancel && sale.status === 'COMPLETED' && onCancelSale && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === sale._id}
+                          onClick={() => onCancelSale(sale)}
+                          title="Anular venta (reversión ACID)"
+                          className="px-2 py-1 rounded border border-red-400 text-red-700 hover:bg-red-50 font-bold text-[10px] inline-flex items-center gap-1 disabled:opacity-50"
+                        >
+                          <Ban className="h-3 w-3" />
+                          <span>{cancellingId === sale._id ? '...' : 'Anular'}</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

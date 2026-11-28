@@ -46,12 +46,27 @@ export function usePosCart({ token, products, categories, onError }: UsePosCartP
 
   const addProductToCart = useCallback(
     (product: ProductItem) => {
+      const tracksStock = product.trackInventory !== false;
+      if (tracksStock && product.stock <= 0) {
+        onError(
+          `Sin stock disponible para "${product.name}" (Stock actual: 0).`,
+        );
+        return;
+      }
+
       onError(null);
       setCart((prev) => {
         const idx = prev.findIndex((item) => item.product._id === product._id);
         if (idx >= 0) {
+          const nextQty = prev[idx].quantity + 1;
+          if (tracksStock && nextQty > product.stock) {
+            onError(
+              `Stock máximo alcanzado para "${product.name}" (${product.stock} disponibles).`,
+            );
+            return prev;
+          }
           const updated = [...prev];
-          updated[idx] = { ...updated[idx], quantity: updated[idx].quantity + 1 };
+          updated[idx] = { ...updated[idx], quantity: nextQty };
           return updated;
         }
         return [
@@ -96,13 +111,28 @@ export function usePosCart({ token, products, categories, onError }: UsePosCartP
     [products, token, addProductToCart, onError],
   );
 
-  const updateQuantity = useCallback((productId: string, newQty: number) => {
-    setCart((prev) =>
-      newQty <= 0
-        ? prev.filter((i) => i.product._id !== productId)
-        : prev.map((i) => (i.product._id === productId ? { ...i, quantity: newQty } : i)),
-    );
-  }, []);
+  const updateQuantity = useCallback(
+    (productId: string, newQty: number) => {
+      if (newQty <= 0) {
+        setCart((prev) => prev.filter((i) => i.product._id !== productId));
+        return;
+      }
+      setCart((prev) =>
+        prev.map((i) => {
+          if (i.product._id !== productId) return i;
+          if (i.product.trackInventory !== false && newQty > i.product.stock) {
+            onError(
+              `Stock insuficiente para "${i.product.name}". Disponible: ${i.product.stock}.`,
+            );
+            return { ...i, quantity: Math.max(1, i.product.stock) };
+          }
+          onError(null);
+          return { ...i, quantity: newQty };
+        }),
+      );
+    },
+    [onError],
+  );
 
   const updatePrice = useCallback((productId: string, newPrice: number) => {
     const validPrice = isNaN(newPrice) || newPrice < 0 ? 0 : Number(newPrice.toFixed(2));

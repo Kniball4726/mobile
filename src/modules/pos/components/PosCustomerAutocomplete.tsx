@@ -1,5 +1,6 @@
 import React from 'react';
 import { UserPlus } from 'lucide-react';
+import { formatIvaConditionLabel } from '../../../constants/fiscal.constants';
 import { CustomerItem } from '../../../types/domain.types';
 
 interface PosCustomerAutocompleteProps {
@@ -46,7 +47,7 @@ export const PosCustomerAutocomplete: React.FC<PosCustomerAutocompleteProps> = (
               setSelectedCustomer(null);
               setShowCustomerDropdown(true);
             }}
-            placeholder="Buscar cliente por nombre o email..."
+            placeholder="Buscar cliente por nombre, email, DNI o CUIT..."
             className="justi-input w-full font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 dark:border-slate-700"
           />
 
@@ -69,7 +70,12 @@ export const PosCustomerAutocomplete: React.FC<PosCustomerAutocompleteProps> = (
                       {c.fullName}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {c.email}
+                      {c.email} · {formatIvaConditionLabel(c.ivaCondition)}
+                      {c.taxId
+                        ? ` · CUIT ${c.taxId}`
+                        : c.dni
+                          ? ` · DNI ${c.dni}`
+                          : ''}
                     </p>
                   </div>
                   {c.activeDiscount?.isAvailable && c.activeDiscount.percentage > 0 ? (

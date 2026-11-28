@@ -57,6 +57,57 @@ export const CatalogApi = {
     );
   },
 
+  createCategory(
+    token: string,
+    payload: {
+      name: string;
+      slug: string;
+      colorHex?: string;
+      sortOrder?: number;
+    },
+  ): Promise<CategoryItem> {
+    return request<CategoryItem>(
+      '/catalog/categories',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      token,
+    );
+  },
+
+  updateCategory(
+    token: string,
+    id: string,
+    payload: {
+      name?: string;
+      slug?: string;
+      colorHex?: string;
+      sortOrder?: number;
+      isActive?: boolean;
+    },
+  ): Promise<CategoryItem> {
+    return request<CategoryItem>(
+      `/catalog/categories/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+      token,
+    );
+  },
+
+  deleteCategory(
+    token: string,
+    id: string,
+  ): Promise<{ success: boolean; message: string }> {
+    return request<{ success: boolean; message: string }>(
+      `/catalog/categories/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token,
+    );
+  },
+
   createProduct(
     token: string,
     payload: CreateProductInput,
