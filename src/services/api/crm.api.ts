@@ -67,4 +67,40 @@ export const CrmApi = {
       token,
     );
   },
+
+  updateCustomer(
+    token: string,
+    customerId: string,
+    payload: {
+      fullName?: string;
+      email?: string;
+      discountPercentage?: number;
+      branch?: 'LOCALES' | 'CARRERAS';
+      dni?: string | null;
+      taxId?: string | null;
+      ivaCondition?: CustomerIvaCondition;
+    },
+  ): Promise<CustomerItem> {
+    return request<CustomerItem>(
+      `/crm/customers/${customerId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+      token,
+    );
+  },
+
+  deleteCustomer(
+    token: string,
+    customerId: string,
+  ): Promise<{ success: boolean; message: string }> {
+    return request<{ success: boolean; message: string }>(
+      `/crm/customers/${customerId}`,
+      {
+        method: 'DELETE',
+      },
+      token,
+    );
+  },
 };

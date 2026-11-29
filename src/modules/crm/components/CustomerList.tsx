@@ -16,7 +16,9 @@ interface CustomerListProps {
   loading: boolean;
   canSell: boolean;
   userBranch: BranchType;
+  onOpenEditCustomer: (cust: CustomerItem) => void;
   onOpenEditDiscount: (cust: CustomerItem) => void;
+  onDeleteCustomer: (cust: CustomerItem) => void;
   onSelectCustomerForSale: (cust: CustomerItem) => void;
 }
 
@@ -33,7 +35,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
   loading,
   canSell,
   userBranch,
+  onOpenEditCustomer,
   onOpenEditDiscount,
+  onDeleteCustomer,
   onSelectCustomerForSale,
 }) => {
   return (
@@ -71,7 +75,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         loading={loading}
         canSell={canSell}
         userBranch={userBranch}
+        onOpenEditCustomer={onOpenEditCustomer}
         onOpenEditDiscount={onOpenEditDiscount}
+        onDeleteCustomer={onDeleteCustomer}
         onSelectCustomerForSale={onSelectCustomerForSale}
       />
 
@@ -79,7 +85,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         customers={visibleCustomers}
         canSell={canSell}
         userBranch={userBranch}
+        onOpenEditCustomer={onOpenEditCustomer}
         onOpenEditDiscount={onOpenEditDiscount}
+        onDeleteCustomer={onDeleteCustomer}
         onSelectCustomerForSale={onSelectCustomerForSale}
       />
 

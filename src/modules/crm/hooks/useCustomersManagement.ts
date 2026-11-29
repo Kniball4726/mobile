@@ -32,6 +32,9 @@ export function useCustomersManagement({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<'create' | 'edit' | 'discount'>(
+    'create',
+  );
   const [editingCustomer, setEditingCustomer] = useState<CustomerItem | null>(
     null,
   );
@@ -112,6 +115,7 @@ export function useCustomersManagement({
 
   const openNewCustomerModal = () => {
     setEditingCustomer(null);
+    setModalMode('create');
     setFormFullName('');
     setFormEmail('');
     setFormDni('');
@@ -121,8 +125,9 @@ export function useCustomersManagement({
     setIsModalOpen(true);
   };
 
-  const openEditDiscountModal = (customer: CustomerItem) => {
+  const openEditCustomerModal = (customer: CustomerItem) => {
     setEditingCustomer(customer);
+    setModalMode('edit');
     setFormFullName(customer.fullName);
     setFormEmail(customer.email);
     setFormDni(customer.dni ?? '');
@@ -130,6 +135,38 @@ export function useCustomersManagement({
     setFormIvaCondition(normalizeIvaCondition(customer.ivaCondition));
     setFormDiscount(String(customer.activeDiscount?.percentage ?? 0));
     setIsModalOpen(true);
+  };
+
+  const openEditDiscountModal = (customer: CustomerItem) => {
+    setEditingCustomer(customer);
+    setModalMode('discount');
+    setFormFullName(customer.fullName);
+    setFormEmail(customer.email);
+    setFormDni(customer.dni ?? '');
+    setFormTaxId(customer.taxId ?? '');
+    setFormIvaCondition(normalizeIvaCondition(customer.ivaCondition));
+    setFormDiscount(String(customer.activeDiscount?.percentage ?? 0));
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteCustomer = async (customer: CustomerItem) => {
+    const confirmed = window.confirm(
+      `¿Está seguro de que desea eliminar al cliente "${customer.fullName}" del CRM?`,
+    );
+    if (!confirmed) return;
+
+    setLoading(true);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      await CrmApi.deleteCustomer(token, customer._id);
+      setSuccessMsg(`Cliente "${customer.fullName}" eliminado correctamente.`);
+      await loadCustomers();
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'No se pudo eliminar el cliente.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSaveCustomer = async (e: React.FormEvent) => {
@@ -149,7 +186,18 @@ export function useCustomersManagement({
     };
 
     try {
-      if (editingCustomer) {
+      if (modalMode === 'edit' && editingCustomer) {
+        await CrmApi.updateCustomer(token, editingCustomer._id, {
+          fullName: formFullName.trim(),
+          email: formEmail.trim().toLowerCase(),
+          discountPercentage: parsedDiscount,
+          branch: selectedBranch,
+          ...fiscalPayload,
+        });
+        setSuccessMsg(
+          `Cliente "${formFullName.trim()}" modificado correctamente.`,
+        );
+      } else if (modalMode === 'discount' && editingCustomer) {
         await CrmApi.assignDiscount(
           token,
           editingCustomer._id,
@@ -229,6 +277,7 @@ export function useCustomersManagement({
     loadCustomers,
     isModalOpen,
     setIsModalOpen,
+    modalMode,
     editingCustomer,
     formFullName,
     setFormFullName,
@@ -246,7 +295,9 @@ export function useCustomersManagement({
     isReportOpen,
     setIsReportOpen,
     openNewCustomerModal,
+    openEditCustomerModal,
     openEditDiscountModal,
+    handleDeleteCustomer,
     handleSaveCustomer,
     handleExportCsv,
     hasNextPage: customers.length >= pageSize,

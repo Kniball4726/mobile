@@ -65,7 +65,9 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
           loading={crm.loading}
           canSell={canSell}
           userBranch={userBranch}
+          onOpenEditCustomer={crm.openEditCustomerModal}
           onOpenEditDiscount={crm.openEditDiscountModal}
+          onDeleteCustomer={crm.handleDeleteCustomer}
           onSelectCustomerForSale={onSelectCustomerForSale}
         />
 
@@ -75,6 +77,7 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
       {/* 3. Modal de Alta y Edición de Cliente / Descuento */}
       <CustomerModal
         isOpen={crm.isModalOpen}
+        modalMode={crm.modalMode}
         editingCustomer={crm.editingCustomer}
         formFullName={crm.formFullName}
         setFormFullName={crm.setFormFullName}

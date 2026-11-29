@@ -58,7 +58,8 @@ export function useCatalogSync() {
       const useDelta =
         !forceFull &&
         Boolean(cur.syncedAt) &&
-        (cur.products.length > 0 || cur.categories.length > 0);
+        cur.products.length > 0 &&
+        cur.categories.length > 0;
 
       const delta = await CatalogApi.syncDelta(
         token,

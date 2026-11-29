@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Pencil, ShoppingCart } from 'lucide-react';
+import { Clock, Pencil, Percent, ShoppingCart, Trash2 } from 'lucide-react';
 import { formatIvaConditionLabel } from '../../../constants/fiscal.constants';
 import { BranchType, CustomerItem } from '../../../types/domain.types';
 import {
@@ -13,7 +13,9 @@ interface CustomerMobileCardsProps {
   loading: boolean;
   canSell: boolean;
   userBranch: BranchType;
+  onOpenEditCustomer: (cust: CustomerItem) => void;
   onOpenEditDiscount: (cust: CustomerItem) => void;
+  onDeleteCustomer: (cust: CustomerItem) => void;
   onSelectCustomerForSale: (cust: CustomerItem) => void;
 }
 
@@ -22,7 +24,9 @@ export const CustomerMobileCards: React.FC<CustomerMobileCardsProps> = ({
   loading,
   canSell,
   userBranch,
+  onOpenEditCustomer,
   onOpenEditDiscount,
+  onDeleteCustomer,
   onSelectCustomerForSale,
 }) => {
   return (
@@ -85,17 +89,33 @@ export const CustomerMobileCards: React.FC<CustomerMobileCardsProps> = ({
             <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-slate-300/80 pt-2">
               <button
                 type="button"
-                onClick={() => onOpenEditDiscount(customer)}
-                className="justi-btn-primary py-2 text-xs font-bold"
+                onClick={() => onOpenEditCustomer(customer)}
+                className="justi-btn-primary py-2 text-xs font-bold flex items-center justify-center"
               >
                 <Pencil className="mr-1 h-3.5 w-3.5" />
+                Modificar
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteCustomer(customer)}
+                className="rounded border border-rose-400 bg-rose-50 dark:bg-rose-950/40 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 flex items-center justify-center"
+              >
+                <Trash2 className="mr-1 h-3.5 w-3.5" />
+                Eliminar
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenEditDiscount(customer)}
+                className="rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/40 py-2 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 flex items-center justify-center"
+              >
+                <Percent className="mr-1 h-3.5 w-3.5" />
                 Editar % CRM
               </button>
               {canSell && (
                 <button
                   type="button"
                   onClick={() => onSelectCustomerForSale(customer)}
-                  className="justi-btn-primary py-2 text-xs font-bold"
+                  className="justi-btn-primary py-2 text-xs font-bold flex items-center justify-center"
                 >
                   <ShoppingCart className="mr-1 h-3.5 w-3.5" />
                   Facturar en Caja

@@ -11,6 +11,7 @@ import { CustomerEmailField } from './CustomerEmailField';
 
 interface CustomerModalProps {
   isOpen: boolean;
+  modalMode?: 'create' | 'edit' | 'discount';
   editingCustomer: CustomerItem | null;
   formFullName: string;
   setFormFullName: (val: string) => void;
@@ -35,6 +36,7 @@ interface CustomerModalProps {
 
 export const CustomerModal: React.FC<CustomerModalProps> = ({
   isOpen,
+  modalMode = 'create',
   editingCustomer,
   formFullName,
   setFormFullName,
@@ -58,6 +60,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
+  const isDiscountOnly = modalMode === 'discount';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4">
       <div className="w-full max-w-md overflow-hidden rounded border border-[#4E8EC2] bg-[#E8F2FC] dark:bg-slate-900 shadow-2xl transition-colors">
@@ -65,9 +69,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         <div className="flex items-center justify-between bg-[#4E8EC2] px-4 py-2.5 text-white">
           <span className="text-sm font-bold flex items-center gap-1.5">
             <Sparkles className="h-4 w-4 text-amber-300" />
-            {editingCustomer
-              ? 'Actualizar Descuento CRM (1 Uso)'
-              : 'Agregar Cliente CRM con Descuento'}
+            {modalMode === 'edit'
+              ? 'Modificar Datos del Cliente'
+              : modalMode === 'discount'
+                ? 'Actualizar Descuento CRM (1 Uso)'
+                : 'Agregar Cliente CRM con Descuento'}
           </span>
           <button
             type="button"
@@ -87,7 +93,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             <input
               type="text"
               required
-              disabled={Boolean(editingCustomer)}
+              disabled={isDiscountOnly}
               value={formFullName}
               onChange={(e) => setFormFullName(e.target.value)}
               placeholder="Ej: Alejandro Briozzo"
@@ -97,7 +103,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
           <CustomerEmailField
             isOpen={isOpen}
-            isEditing={Boolean(editingCustomer)}
+            isEditing={isDiscountOnly}
             editingEmail={editingCustomer?.email}
             formEmail={formEmail}
             setFormEmail={setFormEmail}
@@ -185,10 +191,20 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           <div className="justi-bottom-action-box grid grid-cols-2 gap-2 mt-3">
             <button
               type="submit"
-              disabled={saving || (!editingCustomer && !isValidEmail(formEmail))}
+              disabled={
+                saving ||
+                (!editingCustomer && !isValidEmail(formEmail)) ||
+                (modalMode === 'edit' && !isValidEmail(formEmail))
+              }
               className="justi-btn-primary py-2 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Guardando...' : 'Guardar Cliente'}
+              {saving
+                ? 'Guardando...'
+                : modalMode === 'edit'
+                  ? 'Guardar Cambios'
+                  : modalMode === 'discount'
+                    ? 'Actualizar Descuento'
+                    : 'Guardar Cliente'}
             </button>
             <button
               type="button"

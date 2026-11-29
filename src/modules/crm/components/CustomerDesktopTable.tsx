@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, Search } from 'lucide-react';
+import { Pencil, Percent, Search, Trash2 } from 'lucide-react';
 import { formatIvaConditionLabel } from '../../../constants/fiscal.constants';
 import { BranchType, CustomerItem } from '../../../types/domain.types';
 import {
@@ -12,7 +12,9 @@ interface CustomerDesktopTableProps {
   customers: CustomerItem[];
   canSell: boolean;
   userBranch: BranchType;
+  onOpenEditCustomer: (cust: CustomerItem) => void;
   onOpenEditDiscount: (cust: CustomerItem) => void;
+  onDeleteCustomer: (cust: CustomerItem) => void;
   onSelectCustomerForSale: (cust: CustomerItem) => void;
 }
 
@@ -20,7 +22,9 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
   customers,
   canSell,
   userBranch,
+  onOpenEditCustomer,
   onOpenEditDiscount,
+  onDeleteCustomer,
   onSelectCustomerForSale,
 }) => {
   return (
@@ -28,7 +32,7 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
       <table className="w-full border-collapse text-left text-xs">
         <thead>
           <tr className="bg-[#DCEAF7] text-[#1B5E91] border-b border-[#80AED8]">
-            <th className="py-2 px-2 w-20 text-center">Acciones</th>
+            <th className="py-2 px-2 w-28 text-center">Acciones</th>
             <th className="py-2 px-2">Nº Interno</th>
             <th className="py-2 px-2">Cliente</th>
             <th className="py-2 px-2">Condición IVA</th>
@@ -58,18 +62,34 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
                       type="button"
                       onClick={() => onSelectCustomerForSale(customer)}
                       title="Seleccionar para Nueva Venta"
-                      className="rounded border border-[#80AED8] bg-[#E8F2FC] p-1 text-[#1B5E91] hover:bg-[#CBE3FA]"
+                      className="rounded border border-[#80AED8] bg-[#E8F2FC] dark:bg-slate-800 p-1 text-[#1B5E91] dark:text-sky-300 hover:bg-[#CBE3FA]"
                     >
                       <Search className="h-3.5 w-3.5" />
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => onOpenEditDiscount(customer)}
-                    title="Editar % de Descuento CRM"
-                    className="rounded border border-[#80AED8] bg-[#E8F2FC] p-1 text-[#1B5E91] hover:bg-[#CBE3FA]"
+                    onClick={() => onOpenEditCustomer(customer)}
+                    title="Modificar datos del cliente"
+                    className="rounded border border-blue-400 bg-blue-50 dark:bg-slate-800 p-1 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
                   >
                     <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenEditDiscount(customer)}
+                    title="Actualizar % de Descuento CRM"
+                    className="rounded border border-amber-400 bg-amber-50 dark:bg-slate-800 p-1 text-amber-700 dark:text-amber-300 hover:bg-amber-100"
+                  >
+                    <Percent className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomer(customer)}
+                    title="Eliminar cliente"
+                    className="rounded border border-rose-300 bg-rose-50 dark:bg-slate-800 p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </td>
