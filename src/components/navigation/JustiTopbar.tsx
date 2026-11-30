@@ -32,6 +32,7 @@ export interface JustiTopbarProps {
     refreshToken: string;
   }) => void;
   onNavigate: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
+  onCloseCaja?: () => void;
   onLogout: () => void;
 }
 
@@ -44,6 +45,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
   onToggleDarkMode,
   onTokensUpdated,
   onNavigate,
+  onCloseCaja,
   onLogout,
 }) => {
   const { branding } = useBranding();
@@ -125,9 +127,11 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
             <DesktopNavMenus
               user={user}
               activeScreen={activeScreen}
+              isCajaOpen={isCajaOpen}
               openMenu={openMenu}
               onSetOpenMenu={setOpenMenu}
               onNavigate={onNavigate}
+              onCloseCaja={onCloseCaja}
             />
           </div>
 
@@ -185,6 +189,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
         onChangePassword={token ? () => setIsChangePwdOpen(true) : undefined}
         onClose={() => setIsDrawerOpen(false)}
         onNavigate={onNavigate}
+        onCloseCaja={onCloseCaja}
         onLogout={onLogout}
       />
 

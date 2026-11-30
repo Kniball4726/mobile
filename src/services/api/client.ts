@@ -4,12 +4,15 @@ export function resolveApiBaseUrl(): string {
   const env = (
     import.meta as unknown as { env?: Record<string, string | undefined> }
   ).env;
-  const raw = (
-    env?.VITE_API_URL || 'https://justimobileapi.onrender.com/api/v1'
-  )
-    .trim()
-    .replace(/\/+$/, '');
-  return raw.endsWith('/api/v1') ? raw : `${raw}/api/v1`;
+  if (env?.VITE_API_URL && env.VITE_API_URL.trim().length > 0) {
+    const raw = env.VITE_API_URL.trim().replace(/\/+$/, '');
+    return raw.endsWith('/api/v1') ? raw : `${raw}/api/v1`;
+  }
+  // Si se ejecuta en navegador (misma instancia que el backend), usar origen relativo actual
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/api/v1`;
+  }
+  return 'https://justimobileapi.onrender.com/api/v1';
 }
 
 export const API_BASE_URL = resolveApiBaseUrl();

@@ -15,6 +15,9 @@ interface CajasListTabProps {
   setSelectedBranch: (branch: BranchType) => void;
   isBranchLocked: boolean;
   canOperateCash: boolean;
+  canOpenNewRegister?: boolean;
+  hasOpenRegister?: boolean;
+  onCloseActiveRegister?: () => void;
   canCloseRegisters: boolean;
   onNavigateOpenCaja: () => void;
   onOpenCloseModal: (reg: CashRegisterRecord) => void;
@@ -29,6 +32,9 @@ export const CajasListTab: React.FC<CajasListTabProps> = ({
   setSelectedBranch,
   isBranchLocked,
   canOperateCash,
+  canOpenNewRegister = true,
+  hasOpenRegister = false,
+  onCloseActiveRegister,
   canCloseRegisters,
   onNavigateOpenCaja,
   onOpenCloseModal,
@@ -161,6 +167,9 @@ export const CajasListTab: React.FC<CajasListTabProps> = ({
             setToDate('');
           }}
           canOperateCash={canOperateCash}
+          canOpenNewRegister={canOpenNewRegister}
+          hasOpenRegister={hasOpenRegister}
+          onCloseActiveRegister={onCloseActiveRegister}
           onNavigateOpenCaja={onNavigateOpenCaja}
         />
 

@@ -6,6 +6,7 @@ import {
   Home,
   Layers,
   LineChart,
+  Lock,
   Package,
   PlusCircle,
   Receipt,
@@ -16,14 +17,14 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { ActiveScreen, MasterTab, TesoreriaTab } from '../../types/domain.types';
+import { ActiveScreen } from '../../types/domain.types';
 import { NavMenuItem } from './navigation.config';
 
 interface DrawerNavSectionProps {
   title: string;
   items: NavMenuItem[];
   activeScreen: ActiveScreen;
-  onSelect: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
+  onSelect: (item: NavMenuItem) => void;
 }
 
 function renderDrawerIcon(item: NavMenuItem) {
@@ -59,6 +60,8 @@ function renderDrawerIcon(item: NavMenuItem) {
       return <Tag className={cls} />;
     case 'package':
       return <Package className={cls} />;
+    case 'lock':
+      return <Lock className={cls} />;
     default:
       return null;
   }
@@ -83,7 +86,7 @@ export const DrawerNavSection: React.FC<DrawerNavSectionProps> = ({
           <button
             key={item.id}
             type="button"
-            onClick={() => onSelect(item.screen, item.tab)}
+            onClick={() => onSelect(item)}
             className={`w-full flex items-center gap-3 px-3 py-2 rounded-md font-semibold transition ${
               isActive
                 ? 'bg-[#DCEAF7] dark:bg-slate-800 text-[#1B5E91] dark:text-blue-400 font-bold'

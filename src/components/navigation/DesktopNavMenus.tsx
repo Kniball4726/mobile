@@ -30,9 +30,11 @@ export type OpenTopbarMenu = 'VENTAS' | 'TESORERIA' | 'MASTER' | 'USER' | null;
 interface DesktopNavMenusProps {
   user: UserProfile;
   activeScreen: ActiveScreen;
+  isCajaOpen?: boolean;
   openMenu: OpenTopbarMenu;
   onSetOpenMenu: (menu: OpenTopbarMenu) => void;
   onNavigate: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
+  onCloseCaja?: () => void;
 }
 
 function renderMasterItemIcon(iconKey?: NavMenuItem['iconKey']) {
@@ -112,7 +114,11 @@ const TopbarDropdown: React.FC<DropdownMenuProps> = ({
               onClick={() => onSelect(item)}
               className={`${
                 showIcons ? 'flex items-center gap-2' : 'block'
-              } w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-[#D9ECFB] dark:hover:bg-slate-700 hover:text-[#1B5E91] dark:hover:text-blue-300`}
+              } w-full px-3.5 py-2 text-left text-xs font-semibold ${
+                item.action === 'CLOSE_REGISTER'
+                  ? 'text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/25 hover:bg-rose-100 dark:hover:bg-rose-900/40 font-bold'
+                  : 'text-slate-800 dark:text-slate-200 hover:bg-[#D9ECFB] dark:hover:bg-slate-700 hover:text-[#1B5E91] dark:hover:text-blue-300'
+              }`}
             >
               {showIcons && renderMasterItemIcon(item.iconKey)}
               <span>{item.label}</span>
@@ -127,9 +133,11 @@ const TopbarDropdown: React.FC<DropdownMenuProps> = ({
 export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
   user,
   activeScreen,
+  isCajaOpen = false,
   openMenu,
   onSetOpenMenu,
   onNavigate,
+  onCloseCaja,
 }) => {
   const { isMaster, isCrmOnly, canOperateCash, isAdmin } = getNavPermissions(
     user.role,
@@ -141,6 +149,19 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
   ) => {
     onSetOpenMenu(null);
     onNavigate(screen, tab);
+  };
+
+  const handleSelectDropdownItem = (item: NavMenuItem) => {
+    onSetOpenMenu(null);
+    if (item.action === 'CLOSE_REGISTER') {
+      if (onCloseCaja) {
+        onCloseCaja();
+      } else {
+        onNavigate('APERTURA_CAJA', 'CAJAS');
+      }
+      return;
+    }
+    onNavigate(item.screen, item.tab);
   };
 
   return (
@@ -208,22 +229,22 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
               activeScreen === 'VENTAS_USUARIOS' ||
               activeScreen === 'CLIENTES'
             }
-            items={getVentasDropdownItems(user.role)}
+            items={getVentasDropdownItems(user.role, isCajaOpen)}
             onToggle={() =>
               onSetOpenMenu(openMenu === 'VENTAS' ? null : 'VENTAS')
             }
-            onSelect={(item) => navigateAndClose(item.screen, item.tab)}
+            onSelect={handleSelectDropdownItem}
           />
 
           <TopbarDropdown
             label={<span>{canOperateCash ? 'Tesorería' : 'Auditoría'}</span>}
             isOpen={openMenu === 'TESORERIA'}
             isActive={activeScreen === 'APERTURA_CAJA'}
-            items={getTesoreriaDropdownItems(user.role)}
+            items={getTesoreriaDropdownItems(user.role, isCajaOpen)}
             onToggle={() =>
               onSetOpenMenu(openMenu === 'TESORERIA' ? null : 'TESORERIA')
             }
-            onSelect={(item) => navigateAndClose(item.screen, item.tab)}
+            onSelect={handleSelectDropdownItem}
           />
 
           {isAdmin &&

@@ -87,6 +87,47 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
     [registers],
   );
 
+  const activeUserRegister = useMemo(() => {
+    return (
+      registers.find((r) => {
+        if (r.status !== 'ABIERTA' || r.boxType !== 'Ventas Sucursal') {
+          return false;
+        }
+        if (user.role === 'CASHIER') {
+          const matchesId = Boolean(
+            r.userId && user.id && String(r.userId) === String(user.id),
+          );
+          const matchesName = Boolean(
+            r.userFullName &&
+              user.fullName &&
+              r.userFullName.trim().toLowerCase() ===
+                user.fullName.trim().toLowerCase(),
+          );
+          return matchesId || matchesName;
+        }
+        return true;
+      }) || null
+    );
+  }, [registers, user]);
+
+  const hasUserOpenRegister = Boolean(activeUserRegister);
+  const canOpenNewRegister = canOperateCash && !hasUserOpenRegister;
+
+  const handleCloseActiveRegister = React.useCallback(() => {
+    if (activeUserRegister) {
+      closureModal.handleOpenCloseModal(activeUserRegister);
+    }
+  }, [activeUserRegister, closureModal]);
+
+  React.useEffect(() => {
+    if (hasUserOpenRegister && activeTab === 'ABRIR_CAJA') {
+      setFeedback(
+        'Ya cuentas con una caja abierta. No es posible abrir otra caja hasta que cierres y arquees tu caja actual.',
+      );
+      onChangeTab('CAJAS');
+    }
+  }, [hasUserOpenRegister, activeTab, onChangeTab]);
+
   const branchProps = {
     effectiveBranch,
     selectedBranch,
@@ -98,6 +139,9 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-4">
       <TreasuryTabsBar
         canOperateCash={canOperateCash}
+        canOpenNewRegister={canOpenNewRegister}
+        hasOpenRegister={hasUserOpenRegister}
+        onCloseActiveRegister={handleCloseActiveRegister}
         activeTab={activeTab}
         onSelectTab={(tab) => {
           setFeedback(null);
@@ -111,6 +155,9 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
           token={token}
           registers={registers}
           canOperateCash={canOperateCash}
+          canOpenNewRegister={canOpenNewRegister}
+          hasOpenRegister={hasUserOpenRegister}
+          onCloseActiveRegister={handleCloseActiveRegister}
           canCloseRegisters={canCloseRegisters}
           onNavigateOpenCaja={() => onChangeTab('ABRIR_CAJA')}
           onOpenCloseModal={closureModal.handleOpenCloseModal}
@@ -124,6 +171,7 @@ export const TesoreriaView: React.FC<TesoreriaViewProps> = ({
           {...branchProps}
           {...forms.openCajaProps}
           user={user}
+          hasOpenRegister={hasUserOpenRegister}
           onCancel={() => onChangeTab('CAJAS')}
         />
       )}

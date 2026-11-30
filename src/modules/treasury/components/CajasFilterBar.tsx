@@ -1,4 +1,5 @@
 import React from 'react';
+import { Lock } from 'lucide-react';
 import { BranchType } from '../../../types/domain.types';
 
 interface CajasFilterBarProps {
@@ -18,6 +19,9 @@ interface CajasFilterBarProps {
   onChangeToDate: (val: string) => void;
   onClearDates: () => void;
   canOperateCash: boolean;
+  canOpenNewRegister?: boolean;
+  hasOpenRegister?: boolean;
+  onCloseActiveRegister?: () => void;
   onNavigateOpenCaja: () => void;
 }
 
@@ -38,6 +42,9 @@ export const CajasFilterBar: React.FC<CajasFilterBarProps> = ({
   onChangeToDate,
   onClearDates,
   canOperateCash,
+  canOpenNewRegister = true,
+  hasOpenRegister = false,
+  onCloseActiveRegister,
   onNavigateOpenCaja,
 }) => {
   return (
@@ -123,13 +130,25 @@ export const CajasFilterBar: React.FC<CajasFilterBarProps> = ({
         )}
       </div>
 
-      {canOperateCash && (
+      {canOperateCash && canOpenNewRegister && (
         <button
           type="button"
           onClick={onNavigateOpenCaja}
           className="justi-btn-primary w-full sm:w-auto py-2 sm:py-1 font-bold"
         >
           Abrir Nueva Caja
+        </button>
+      )}
+
+      {canOperateCash && hasOpenRegister && onCloseActiveRegister && (
+        <button
+          type="button"
+          onClick={onCloseActiveRegister}
+          className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white w-full sm:w-auto py-2 sm:py-1 px-3 font-bold rounded shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95"
+          title="Cerrar turno de caja y realizar arqueo"
+        >
+          <Lock className="h-3.5 w-3.5" />
+          <span>Cerrar Mi Caja (Arqueo)</span>
         </button>
       )}
     </div>

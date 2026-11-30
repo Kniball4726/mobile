@@ -120,6 +120,12 @@ export const App: React.FC = () => {
         onToggleDarkMode={toggleDarkMode}
         onTokensUpdated={handleTokensUpdated}
         onNavigate={navigation.handleNavigate}
+        onCloseCaja={() => {
+          if (activeCashierRegister) {
+            navigation.setAutoCloseRegisterId(activeCashierRegister.id);
+          }
+          navigation.handleNavigate('APERTURA_CAJA', 'CAJAS');
+        }}
         onLogout={onLogoutWithBranding}
       />
 

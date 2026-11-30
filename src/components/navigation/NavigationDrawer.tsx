@@ -31,6 +31,7 @@ interface NavigationDrawerProps {
   onChangePassword?: () => void;
   onClose: () => void;
   onNavigate: (screen: ActiveScreen, tab?: TesoreriaTab | MasterTab) => void;
+  onCloseCaja?: () => void;
   onLogout: () => void;
 }
 
@@ -75,21 +76,27 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   onChangePassword,
   onClose,
   onNavigate,
+  onCloseCaja,
   onLogout,
 }) => {
   if (!isOpen) return null;
 
   const { isMaster, isCrmOnly, isAdmin } = getNavPermissions(user.role);
 
-  const handleNavigate = (
-    screen: ActiveScreen,
-    tab?: TesoreriaTab | MasterTab,
-  ) => {
+  const handleSelectItem = (item: NavMenuItem) => {
     onClose();
-    onNavigate(screen, tab);
+    if (item.action === 'CLOSE_REGISTER') {
+      if (onCloseCaja) {
+        onCloseCaja();
+      } else {
+        onNavigate('APERTURA_CAJA', 'CAJAS');
+      }
+      return;
+    }
+    onNavigate(item.screen, item.tab);
   };
 
-  const ventasOnlyItems = getVentasDropdownItems(user.role).filter(
+  const ventasOnlyItems = getVentasDropdownItems(user.role, isCajaOpen).filter(
     (item) => item.screen !== 'CLIENTES',
   );
 
@@ -117,7 +124,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               title="General"
               items={GENERAL_ITEMS}
               activeScreen={activeScreen}
-              onSelect={handleNavigate}
+              onSelect={handleSelectItem}
             />
 
             {isMaster ? (
@@ -126,13 +133,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   title="Gestión de Usuarios"
                   items={MASTER_USERS_ITEMS}
                   activeScreen={activeScreen}
-                  onSelect={handleNavigate}
+                  onSelect={handleSelectItem}
                 />
                 <DrawerNavSection
                   title="Control del Sistema (Master)"
                   items={MASTER_DROPDOWN_ITEMS}
                   activeScreen={activeScreen}
-                  onSelect={handleNavigate}
+                  onSelect={handleSelectItem}
                 />
               </>
             ) : (
@@ -142,7 +149,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     title="Ventas & Facturación"
                     items={ventasOnlyItems}
                     activeScreen={activeScreen}
-                    onSelect={handleNavigate}
+                    onSelect={handleSelectItem}
                   />
                 )}
 
@@ -150,15 +157,15 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   title="Fidelización & Clientes"
                   items={CRM_ITEMS}
                   activeScreen={activeScreen}
-                  onSelect={handleNavigate}
+                  onSelect={handleSelectItem}
                 />
 
                 {!isCrmOnly && (
                   <DrawerNavSection
                     title="Tesorería & Cajas"
-                    items={getTesoreriaDropdownItems(user.role)}
+                    items={getTesoreriaDropdownItems(user.role, isCajaOpen)}
                     activeScreen={activeScreen}
-                    onSelect={handleNavigate}
+                    onSelect={handleSelectItem}
                   />
                 )}
 
@@ -167,7 +174,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     title="Administración Comercial"
                     items={ADMIN_SHORTCUT_ITEMS}
                     activeScreen={activeScreen}
-                    onSelect={handleNavigate}
+                    onSelect={handleSelectItem}
                   />
                 )}
               </>

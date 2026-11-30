@@ -29,6 +29,7 @@ export interface NavMenuItem {
   drawerLabel?: string;
   screen: ActiveScreen;
   tab?: TesoreriaTab | MasterTab;
+  action?: 'CLOSE_REGISTER';
   dividerBefore?: boolean;
   iconKey?:
     | 'home'
@@ -45,7 +46,8 @@ export interface NavMenuItem {
     | 'arrow-lr'
     | 'line-chart'
     | 'tag'
-    | 'package';
+    | 'package'
+    | 'lock';
   iconClassName?: string;
 }
 
@@ -86,7 +88,10 @@ export const MASTER_DROPDOWN_ITEMS: NavMenuItem[] = [
   },
 ];
 
-export function getVentasDropdownItems(role: UserRole): NavMenuItem[] {
+export function getVentasDropdownItems(
+  role: UserRole,
+  isCajaOpen = false,
+): NavMenuItem[] {
   const { canSell } = getNavPermissions(role);
   const items: NavMenuItem[] = [];
   if (canSell) {
@@ -98,6 +103,18 @@ export function getVentasDropdownItems(role: UserRole): NavMenuItem[] {
       iconKey: 'cart',
       iconClassName: 'text-emerald-600 dark:text-emerald-400',
     });
+    if (isCajaOpen) {
+      items.push({
+        id: 'ventas-cerrar-caja',
+        label: 'Cerrar Caja (Arqueo)',
+        drawerLabel: 'Cerrar Caja (Arqueo)',
+        screen: 'APERTURA_CAJA',
+        tab: 'CAJAS',
+        action: 'CLOSE_REGISTER',
+        iconKey: 'lock',
+        iconClassName: 'text-rose-600 dark:text-rose-400 font-bold',
+      });
+    }
   }
   items.push({
     id: 'ventas-historial',
@@ -123,7 +140,10 @@ export function getVentasDropdownItems(role: UserRole): NavMenuItem[] {
   return items;
 }
 
-export function getTesoreriaDropdownItems(role: UserRole): NavMenuItem[] {
+export function getTesoreriaDropdownItems(
+  role: UserRole,
+  isCajaOpen = false,
+): NavMenuItem[] {
   const { canOperateCash } = getNavPermissions(role);
   const items: NavMenuItem[] = [
     {
@@ -137,8 +157,9 @@ export function getTesoreriaDropdownItems(role: UserRole): NavMenuItem[] {
     },
   ];
   if (canOperateCash) {
-    items.push(
-      {
+    const hideOpenOption = role === 'CASHIER' && isCajaOpen;
+    if (!hideOpenOption) {
+      items.push({
         id: 'tes-abrir',
         label: 'Abrir Nueva Caja',
         screen: 'APERTURA_CAJA',
@@ -146,14 +167,31 @@ export function getTesoreriaDropdownItems(role: UserRole): NavMenuItem[] {
         dividerBefore: true,
         iconKey: 'plus-circle',
         iconClassName: 'text-emerald-600 dark:text-emerald-400',
-      },
+      });
+    }
+
+    if (isCajaOpen) {
+      items.push({
+        id: 'tes-cerrar',
+        label: 'Cerrar Caja (Arqueo)',
+        drawerLabel: 'Cerrar Caja (Arqueo)',
+        screen: 'APERTURA_CAJA',
+        tab: 'CAJAS',
+        action: 'CLOSE_REGISTER',
+        dividerBefore: true,
+        iconKey: 'lock',
+        iconClassName: 'text-rose-600 dark:text-rose-400 font-bold',
+      });
+    }
+
+    items.push(
       {
         id: 'tes-operacion',
         label: 'Registrar Operación de Caja',
         drawerLabel: 'Operación de Caja',
         screen: 'APERTURA_CAJA',
         tab: 'OPERACION_CAJA',
-        dividerBefore: true,
+        dividerBefore: !hideOpenOption && !isCajaOpen,
         iconKey: 'arrow-lr',
         iconClassName: 'text-indigo-600 dark:text-indigo-400',
       },
@@ -163,7 +201,7 @@ export function getTesoreriaDropdownItems(role: UserRole): NavMenuItem[] {
         drawerLabel: 'Nuevo Gasto de Mostrador',
         screen: 'APERTURA_CAJA',
         tab: 'NUEVO_GASTO',
-        dividerBefore: true,
+        dividerBefore: false,
         iconKey: 'file-text',
         iconClassName: 'text-red-600 dark:text-red-400',
       },

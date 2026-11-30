@@ -60,11 +60,18 @@ export function useTreasuryState(
           return false;
         }
         if (session?.user.role === 'CASHIER') {
-          return (
-            !r.userId ||
-            r.userId === session.user.id ||
-            r.userFullName === session.user.fullName
+          const matchesId = Boolean(
+            r.userId &&
+              session.user.id &&
+              String(r.userId) === String(session.user.id),
           );
+          const matchesName = Boolean(
+            r.userFullName &&
+              session.user.fullName &&
+              r.userFullName.trim().toLowerCase() ===
+                session.user.fullName.trim().toLowerCase(),
+          );
+          return matchesId || matchesName;
         }
         return true;
       }) || null
@@ -192,20 +199,25 @@ export function useTreasuryState(
     [session, syncTreasury],
   );
 
-  const handleSaleCompleted = useCallback((amountPesos: number) => {
-    setRegisters((prev) =>
-      prev.map((r) =>
-        r.status === 'ABIERTA' && r.boxType === 'Ventas Sucursal'
-          ? {
-              ...r,
-              currentBalance: Number(
-                (r.currentBalance + amountPesos).toFixed(2),
-              ),
-            }
-          : r,
-      ),
-    );
-  }, []);
+  const handleSaleCompleted = useCallback(
+    (amountPesos: number) => {
+      setRegisters((prev) =>
+        prev.map((r) => {
+          if (r.status !== 'ABIERTA' || r.boxType !== 'Ventas Sucursal') {
+            return r;
+          }
+          if (activeCashierRegister && r.id !== activeCashierRegister.id) {
+            return r;
+          }
+          return {
+            ...r,
+            currentBalance: Number((r.currentBalance + amountPesos).toFixed(2)),
+          };
+        }),
+      );
+    },
+    [activeCashierRegister],
+  );
 
   return {
     registers,
