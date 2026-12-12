@@ -41,6 +41,7 @@ export const HelpBotHeader: React.FC<HelpBotHeaderProps> = ({
         onClick={onClose}
         className="rounded-full p-1.5 hover:bg-white/20 text-white transition active:scale-90"
         title="Cerrar asistente"
+        aria-label="Cerrar asistente"
       >
         <X className="h-4 w-4" />
       </button>

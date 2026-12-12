@@ -41,7 +41,9 @@ export const ProductosView: React.FC<ProductosViewProps> = ({
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
       <div className="justi-title-strip flex items-center justify-between">
-        <span>Gestión de Catálogo y Modificación de Precios</span>
+        <h1 className="m-0 text-[inherit] font-bold">
+          Gestión de Catálogo y Modificación de Precios
+        </h1>
         <span className="text-[11px] font-normal opacity-90 hidden sm:inline">
           Acceso exclusivo Administrador / Master
         </span>

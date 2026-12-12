@@ -1,13 +1,13 @@
 import React from 'react';
 import { BusinessIntelligenceData } from '../../../types/domain.types';
-import { Building2, ArrowUpRight, Scale } from 'lucide-react';
+import { Building2, Scale } from 'lucide-react';
 
 interface BiBranchBenchmarkProps {
   data: BusinessIntelligenceData;
 }
 
 export const BiBranchBenchmark: React.FC<BiBranchBenchmarkProps> = ({ data }) => {
-  const { branchBenchmark, summary } = data;
+  const { branchBenchmark } = data;
   const { locales, carreras } = branchBenchmark;
 
   return (

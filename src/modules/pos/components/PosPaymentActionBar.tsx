@@ -18,10 +18,16 @@ export const PosPaymentActionBar: React.FC<PosPaymentActionBarProps> = ({
   return (
     <>
       <div>
-        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+        <label
+          htmlFor="pos-sale-observations"
+          className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1"
+        >
           Observaciones:
         </label>
         <textarea
+          id="pos-sale-observations"
+          name="sale-observations"
+          autoComplete="off"
           rows={2}
           value={generalObservations}
           onChange={(e) => setGeneralObservations(e.target.value)}
@@ -34,10 +40,13 @@ export const PosPaymentActionBar: React.FC<PosPaymentActionBarProps> = ({
           <button
             type="button"
             disabled={submitting}
+            aria-busy={submitting}
             onClick={onCheckout}
             className="justi-btn-primary py-2.5 sm:py-1.5 px-5 font-bold text-sm sm:text-xs"
           >
-            {submitting ? 'Guardando...' : 'Guardar'}
+            <span aria-live="polite">
+              {submitting ? 'Guardando…' : 'Guardar'}
+            </span>
           </button>
           <button
             type="button"

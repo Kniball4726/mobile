@@ -92,6 +92,9 @@ const TopbarDropdown: React.FC<DropdownMenuProps> = ({
     <button
       type="button"
       onClick={onToggle}
+      aria-expanded={isOpen}
+      aria-haspopup="true"
+      aria-current={isActive ? 'page' : undefined}
       className={`justi-nav-pill text-xs px-2.5 ${
         isOpen || isActive ? 'justi-nav-pill-active' : ''
       }`}
@@ -165,11 +168,15 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
   };
 
   return (
-    <div className="hidden md:flex items-center gap-1 ml-1">
+    <nav
+      aria-label="Navegación principal"
+      className="hidden md:flex items-center gap-1 ml-1"
+    >
       {!isAdmin && (
         <button
           type="button"
           onClick={() => navigateAndClose('BIENVENIDO')}
+          aria-current={activeScreen === 'BIENVENIDO' ? 'page' : undefined}
           className={`justi-nav-pill text-xs px-2.5 ${
             activeScreen === 'BIENVENIDO' ? 'justi-nav-pill-active' : ''
           }`}
@@ -183,6 +190,7 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
           <button
             type="button"
             onClick={() => navigateAndClose('USUARIOS')}
+            aria-current={activeScreen === 'USUARIOS' ? 'page' : undefined}
             className={`justi-nav-pill text-xs px-2.5 ${
               activeScreen === 'USUARIOS' ? 'justi-nav-pill-active' : ''
             }`}
@@ -213,6 +221,7 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
         <button
           type="button"
           onClick={() => navigateAndClose('CLIENTES')}
+          aria-current={activeScreen === 'CLIENTES' ? 'page' : undefined}
           className={`justi-nav-pill text-xs px-2.5 ${
             activeScreen === 'CLIENTES' ? 'justi-nav-pill-active' : ''
           }`}
@@ -253,6 +262,9 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigateAndClose(item.screen, item.tab)}
+                aria-current={
+                  activeScreen === item.screen ? 'page' : undefined
+                }
                 className={`justi-nav-pill text-xs px-2.5 ${
                   activeScreen === item.screen ? 'justi-nav-pill-active' : ''
                 }`}
@@ -263,6 +275,6 @@ export const DesktopNavMenus: React.FC<DesktopNavMenusProps> = ({
             ))}
         </>
       )}
-    </div>
+    </nav>
   );
 };

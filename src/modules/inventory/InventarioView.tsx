@@ -21,7 +21,9 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
       <div className="justi-title-strip flex items-center justify-between">
-        <span>Control de Inventario, Alertas de Stock Bajo y Kardex</span>
+        <h1 className="m-0 text-[inherit] font-bold">
+          Control de Inventario, Alertas de Stock Bajo y Kardex
+        </h1>
         <span className="text-[11px] font-normal opacity-90 hidden sm:inline">
           Transacciones ACID de Stock
         </span>

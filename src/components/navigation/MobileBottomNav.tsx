@@ -114,14 +114,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       ];
 
   return (
-    <nav className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#4B88BC] dark:bg-slate-900 border-t border-[#3A72A3] dark:border-slate-800 px-1 py-1 shadow-[0_-2px_8px_rgba(0,0,0,0.15)]">
+    <nav
+      aria-label="Navegación principal"
+      className="justi-mobile-nav sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#3A72A3] px-1 py-1 shadow-[0_-2px_8px_rgba(0,0,0,0.15)]"
+    >
       <div className="grid grid-flow-col auto-cols-fr gap-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={tab.onClick}
-            className={`flex flex-col items-center justify-center rounded py-1 text-[10px] font-bold ${
+            aria-current={tab.active ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center rounded py-1 text-[11px] font-semibold leading-tight ${
               tab.active
                 ? 'bg-white dark:bg-slate-800 text-[#E66000] dark:text-amber-400'
                 : 'text-white/95'

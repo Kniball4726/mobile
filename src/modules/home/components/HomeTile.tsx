@@ -12,11 +12,8 @@ interface HomeTileProps {
   lockedTitle?: string;
 }
 
-const TILE_CLASS =
-  'h-28 sm:h-32 sm:w-36 rounded border border-[#9CC2E5] dark:border-slate-700 bg-gradient-to-b from-[#DCECFB] to-[#C7E0F8] dark:from-slate-800 dark:to-slate-900 p-3 flex flex-col items-center justify-center text-center shadow-sm hover:from-[#CBE3FA] hover:to-[#B4D6F5] dark:hover:from-slate-700 dark:hover:to-slate-800 active:scale-[0.98] transition cursor-pointer relative';
-
-const LOCKED_TILE_CLASS =
-  'h-28 sm:h-32 sm:w-36 rounded border border-slate-300 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-800/50 p-3 flex flex-col items-center justify-center text-center shadow-xs opacity-50 cursor-not-allowed select-none relative';
+const TILE_CLASS = 'justi-home-tile relative';
+const LOCKED_TILE_CLASS = 'justi-home-tile relative border-dashed';
 
 export const HomeTile: React.FC<HomeTileProps> = ({
   label,
@@ -44,7 +41,7 @@ export const HomeTile: React.FC<HomeTileProps> = ({
       className={`text-xs sm:text-[13px] font-bold leading-snug ${
         locked
           ? 'text-slate-500 dark:text-slate-400'
-          : 'text-[#1B5E91] dark:text-sky-300'
+            : 'text-[#1B5E91] dark:text-sky-300'
       }`}
     >
       {label}
@@ -52,7 +49,7 @@ export const HomeTile: React.FC<HomeTileProps> = ({
         <>
           <br />
           <span
-            className={`text-[11px] font-normal ${
+            className={`text-sm font-normal ${
               locked
                 ? 'text-slate-400 dark:text-slate-500'
                 : 'text-[#2D6DA3] dark:text-sky-400/80'
@@ -64,7 +61,7 @@ export const HomeTile: React.FC<HomeTileProps> = ({
       )}
     </span>
     {locked && (
-      <span className="mt-1 text-[9px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-0.5">
+      <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
         <Lock className="h-2.5 w-2.5" /> Requiere Caja
       </span>
     )}

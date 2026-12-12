@@ -58,12 +58,12 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-6 transition-colors">
       {/* Franja Superior Corporativa */}
       <div className="justi-title-strip flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2">
-        <div className="flex items-center gap-2">
+        <h1 className="flex items-center gap-2 text-[inherit] font-bold">
           <ShieldCheck className="h-5 w-5 text-[#1B5E91] dark:text-sky-300" />
-          <span className="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100">
+          <span className="font-extrabold text-lg text-slate-800 dark:text-slate-100 sm:text-xl">
             Inteligencia de Negocios & Supervisión Administrativa
           </span>
-        </div>
+        </h1>
 
         <div className="flex items-center gap-2">
           {lastUpdated && (
@@ -77,6 +77,7 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
             disabled={!biData || loading}
             className="flex items-center gap-1.5 rounded border border-[#9CC2E5] bg-white/80 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-[#1B5E91] dark:text-sky-300 hover:bg-white dark:hover:bg-slate-700 shadow-sm transition active:scale-95 disabled:opacity-50"
             title="Exportar métricas ejecutivas a archivo CSV"
+            aria-label="Exportar métricas ejecutivas a archivo CSV"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Exportar Excel</span>
@@ -87,6 +88,7 @@ export const BiDashboardView: React.FC<BiDashboardViewProps> = ({
             disabled={loading}
             className="rounded border border-[#9CC2E5] bg-white/80 dark:bg-slate-800 p-1.5 text-xs text-[#1B5E91] dark:text-sky-300 hover:bg-white dark:hover:bg-slate-700 shadow-sm transition active:scale-95"
             title="Actualizar datos"
+            aria-label="Actualizar datos"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>

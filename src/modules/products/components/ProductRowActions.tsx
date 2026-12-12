@@ -33,6 +33,7 @@ export const ProductRowActions: React.FC<ProductRowActionsProps> = ({
           onClick={() => onOpenEditProduct(product)}
           className="justi-btn-primary py-1 px-2 text-xs"
           title="Editar datos completos"
+          aria-label="Editar datos completos del producto"
         >
           <Edit2 className="h-3 w-3" />
         </button>
@@ -45,6 +46,7 @@ export const ProductRowActions: React.FC<ProductRowActionsProps> = ({
               : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
           }`}
           title={product.isActive ? 'Desactivar' : 'Reactivar'}
+          aria-label={product.isActive ? 'Desactivar producto' : 'Reactivar producto'}
         >
           <Power className="h-3.5 w-3.5" />
         </button>
@@ -67,6 +69,7 @@ export const ProductRowActions: React.FC<ProductRowActionsProps> = ({
         type="button"
         onClick={() => onOpenEditProduct(product)}
         title="Editar Datos"
+        aria-label="Editar datos del producto"
         className="rounded border border-[#80AED8] bg-[#E8F2FC] p-1 text-[#1B5E91] hover:bg-[#CBE3FA]"
       >
         <Edit2 className="h-3 w-3" />
@@ -75,6 +78,7 @@ export const ProductRowActions: React.FC<ProductRowActionsProps> = ({
         type="button"
         onClick={() => onToggleActive(product)}
         title={product.isActive ? 'Desactivar producto' : 'Reactivar producto'}
+        aria-label={product.isActive ? 'Desactivar producto' : 'Reactivar producto'}
         className={`rounded border p-1 ${
           product.isActive
             ? 'border-red-300 text-red-700 hover:bg-red-100'

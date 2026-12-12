@@ -41,6 +41,7 @@ export const ProductFilterBar: React.FC<ProductFilterBarProps> = ({
         {/* Buscador */}
         <div className="relative col-span-1 sm:col-span-2 md:w-64">
           <input
+            aria-label="Buscar productos por nombre, SKU o código"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -107,6 +108,7 @@ export const ProductFilterBar: React.FC<ProductFilterBarProps> = ({
         <button
           type="button"
           onClick={onRefresh}
+          aria-label="Actualizar catálogo"
           title="Refrescar catálogo"
           className="justi-btn-primary py-1.5 px-2 text-xs"
         >

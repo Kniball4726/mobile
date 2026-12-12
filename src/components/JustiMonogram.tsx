@@ -27,16 +27,16 @@ export const JustiMonogram: React.FC<JustiMonogramProps> = ({
       <defs>
         {/* Filtros de sombra y resplandor */}
         <filter id="jmDropShadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity={isDark ? "0.55" : "0.3"} />
+          <feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#000000" floodOpacity={isDark ? "0.55" : "0.3"} />
         </filter>
         <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#00E5FF" flood-opacity={isDark ? "0.85" : "0.6"} />
+          <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#00E5FF" floodOpacity={isDark ? "0.85" : "0.6"} />
         </filter>
         <filter id="blueGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#3B82F6" flood-opacity={isDark ? "0.85" : "0.6"} />
+          <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#3B82F6" floodOpacity={isDark ? "0.85" : "0.6"} />
         </filter>
         <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#F59E0B" flood-opacity={isDark ? "0.9" : "0.7"} />
+          <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#F59E0B" floodOpacity={isDark ? "0.9" : "0.7"} />
         </filter>
 
         {/* Gradientes Dinámicos según Modo */}

@@ -51,6 +51,7 @@ export const CompaniesManagerCard: React.FC<CompaniesManagerCardProps> = ({
             disabled={loading}
             className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
             title="Refrescar lista"
+            aria-label="Refrescar lista de empresas"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>

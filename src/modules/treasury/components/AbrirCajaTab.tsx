@@ -32,7 +32,7 @@ export const AbrirCajaTab: React.FC<AbrirCajaTabProps> = ({
   if (hasOpenRegister) {
     return (
       <>
-        <div className="justi-title-strip">Apertura de Caja</div>
+        <h1 className="justi-title-strip">Apertura de Caja</h1>
         <div className="p-4 flex-1 flex flex-col items-center justify-center space-y-4">
           <div className="max-w-md w-full bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 p-5 rounded-lg shadow-sm text-center space-y-3">
             <h3 className="font-bold text-sm">Caja actualmente abierta</h3>
@@ -57,7 +57,7 @@ export const AbrirCajaTab: React.FC<AbrirCajaTabProps> = ({
 
   return (
     <>
-      <div className="justi-title-strip">Apertura de Caja</div>
+      <h1 className="justi-title-strip">Apertura de Caja</h1>
       <form
         onSubmit={onSubmit}
         className="p-3 sm:p-4 flex-1 flex flex-col items-center space-y-4"

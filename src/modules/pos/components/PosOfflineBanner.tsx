@@ -31,7 +31,12 @@ export const PosOfflineBanner: React.FC<PosOfflineBannerProps> = ({
   return (
     <>
       {syncStatusMessage && (
-        <div className="justi-alert-success flex items-center justify-between text-xs">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="justi-alert-success flex items-center justify-between text-xs"
+        >
           <span>{syncStatusMessage}</span>
         </div>
       )}
@@ -40,8 +45,11 @@ export const PosOfflineBanner: React.FC<PosOfflineBannerProps> = ({
         <div className="p-2.5 rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs flex flex-col gap-2 shadow-sm">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <WifiOff className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 animate-pulse" />
-              <span>
+              <WifiOff
+                aria-hidden="true"
+                className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 animate-pulse motion-reduce:animate-none"
+              />
+              <span aria-live="polite" aria-atomic="true">
                 {!isOnline ? (
                   <>
                     <strong className="font-bold text-amber-800 dark:text-amber-300">
@@ -69,12 +77,16 @@ export const PosOfflineBanner: React.FC<PosOfflineBannerProps> = ({
               <button
                 type="button"
                 disabled={isSyncing}
+                aria-busy={isSyncing}
                 onClick={onSyncNow}
-                className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95 disabled:opacity-50 shrink-0"
+                className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95 motion-reduce:transition-none motion-reduce:active:transform-none disabled:opacity-50 shrink-0"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                <span>
-                  {isSyncing ? 'Sincronizando...' : `Reintentar (${pendingCount})`}
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                />
+                <span aria-live="polite">
+                  {isSyncing ? 'Sincronizando…' : `Reintentar (${pendingCount})`}
                 </span>
               </button>
             )}

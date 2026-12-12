@@ -20,16 +20,22 @@ export const VentasPorUsuarioView: React.FC<VentasPorUsuarioViewProps> = ({
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
-      <div className="justi-title-strip">
+      <h1 className="justi-title-strip">
         {report.isAdminOrMaster
           ? 'Ventas por Usuario (Control de Vendedores)'
           : 'Mis Ventas Registradas'}
-      </div>
+      </h1>
 
       <div className="p-2.5 sm:p-4 space-y-3 flex-1 max-w-[1440px] w-full mx-auto">
-        {report.error && <div className="justi-alert-error">{report.error}</div>}
+        {report.error && (
+          <div role="alert" className="justi-alert-error">
+            {report.error}
+          </div>
+        )}
         {report.actionMsg && (
-          <div className="justi-alert-success">{report.actionMsg}</div>
+          <div role="status" aria-live="polite" className="justi-alert-success">
+            {report.actionMsg}
+          </div>
         )}
 
         <SalesFilterBar
@@ -69,6 +75,7 @@ export const VentasPorUsuarioView: React.FC<VentasPorUsuarioViewProps> = ({
           sellerMap={report.sellerMap}
           user={user}
           activeRegisterOnly={report.activeRegisterOnly}
+          loading={report.loading}
           canCancel={report.isAdminOrMaster}
           cancellingId={report.cancellingId}
           onCancelSale={report.cancelSale}

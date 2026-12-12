@@ -34,15 +34,25 @@ export const PosProductSearchBar: React.FC<PosProductSearchBarProps> = ({
         className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
       >
         <div className="relative flex-1">
+          <label className="sr-only" htmlFor="pos-product-search">
+            Buscar artículo por código EAN, SKU o nombre
+          </label>
           <input
+            id="pos-product-search"
+            name="product-search"
             type="text"
             data-barcode-input="true"
             value={codeSearch}
+            autoComplete="off"
+            spellCheck={false}
             onChange={(e) => setCodeSearch(e.target.value)}
-            placeholder="Código EAN-13, SKU o nombre del suplemento..."
+            placeholder="Código EAN-13, SKU o nombre del suplemento…"
             className="justi-input w-full pl-9 py-2.5 sm:py-2 text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:border-slate-700"
           />
-          <Barcode className="absolute left-2.5 top-3 sm:top-2.5 h-4 w-4 text-[#1B5E91] dark:text-sky-400" />
+          <Barcode
+            aria-hidden="true"
+            className="absolute left-2.5 top-3 sm:top-2.5 h-4 w-4 text-[#1B5E91] dark:text-sky-400"
+          />
         </div>
         <div className="grid grid-cols-2 sm:flex gap-1.5">
           <button

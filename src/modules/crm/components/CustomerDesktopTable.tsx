@@ -62,6 +62,7 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
                       type="button"
                       onClick={() => onSelectCustomerForSale(customer)}
                       title="Seleccionar para Nueva Venta"
+                      aria-label="Seleccionar cliente para Nueva Venta"
                       className="rounded border border-[#80AED8] bg-[#E8F2FC] dark:bg-slate-800 p-1 text-[#1B5E91] dark:text-sky-300 hover:bg-[#CBE3FA]"
                     >
                       <Search className="h-3.5 w-3.5" />
@@ -71,6 +72,7 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
                     type="button"
                     onClick={() => onOpenEditCustomer(customer)}
                     title="Modificar datos del cliente"
+                    aria-label="Modificar datos del cliente"
                     className="rounded border border-blue-400 bg-blue-50 dark:bg-slate-800 p-1 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -79,6 +81,7 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
                     type="button"
                     onClick={() => onOpenEditDiscount(customer)}
                     title="Actualizar % de Descuento CRM"
+                    aria-label="Actualizar porcentaje de descuento CRM"
                     className="rounded border border-amber-400 bg-amber-50 dark:bg-slate-800 p-1 text-amber-700 dark:text-amber-300 hover:bg-amber-100"
                   >
                     <Percent className="h-3.5 w-3.5" />
@@ -87,6 +90,7 @@ export const CustomerDesktopTable: React.FC<CustomerDesktopTableProps> = ({
                     type="button"
                     onClick={() => onDeleteCustomer(customer)}
                     title="Eliminar cliente"
+                    aria-label="Eliminar cliente"
                     className="rounded border border-rose-300 bg-rose-50 dark:bg-slate-800 p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

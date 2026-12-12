@@ -18,14 +18,16 @@ import {
 } from '../constants/pos.constants';
 import {
   buildFiscalOptions,
-  buildPaymentReference,
-  buildSaleItemsPayload,
-  calculateCartLine,
   calculatePaymentBalance,
   PosCartTotals,
   PosFiscalOptions,
   SplitPaymentDraft,
 } from '../utils/pos-calculations';
+import {
+  buildPaymentsPayload,
+  buildPrintableItems,
+  buildSharedSaleData,
+} from '../utils/pos-checkout-payload';
 
 export interface PosLastReceipt {
   saleId?: string;
@@ -89,85 +91,34 @@ export function usePosCheckout(p: UsePosCheckoutParams) {
     if (cart.length > 0) setLastReceipt(null);
   }, [cart.length]);
 
-  const buildPrintableItems = (): PrintableReceiptItem[] =>
-    cart.map((item) => {
-      const calc = calculateCartLine(item, generalDiscountPercent);
-      return {
-        name: item.product.name,
-        sku: item.product.sku,
-        quantity: item.quantity,
-        unitPricePesos: calc.priceWithDesc,
-        lineTotalPesos: calc.lineTotal,
-      };
-    });
-
-  const buildSharedSaleData = (manualRef?: string) => ({
-    items: buildSaleItemsPayload(cart, generalDiscountPercent),
-    customerId: selectedCustomer ? selectedCustomer._id : null,
-    applyCustomerDiscount: Boolean(
-      selectedCustomer?.activeDiscount?.isAvailable && applyCrmDiscount,
-    ),
-    reference: buildPaymentReference({
+  const createSharedSaleData = (manualRef?: string) =>
+    buildSharedSaleData({
+      cart,
+      generalDiscountPercent,
+      selectedCustomer,
+      applyCrmDiscount,
       paymentLabel: p.paymentLabel,
       manualRef,
       isCardPayment: p.isCardPayment,
       selectedCardPlan: p.selectedCardPlan,
-      selectedCustomer,
       customerSearch,
       defaultCustomerLabel,
       remitoNumber: p.remitoNumber,
-    }),
-  });
+    });
 
-  const buildPaymentsPayload = (
+  const createPaymentsPayload = (
     targetTotalCents: number,
     defaultReference: string,
-  ): {
-    backendPayments: Array<{
-      method: 'CASH' | 'CARD' | 'TRANSFER';
-      amountCents: number;
-      reference: string | null;
-    }>;
-    printablePayments: PrintableReceiptPayment[];
-  } => {
-    if (p.splitPayments.length > 0) {
-      const activeLines = p.splitPayments.filter((l) => l.amountPesos > 0);
-      return {
-        backendPayments: activeLines.map((line) => ({
-          method: line.backendMethod,
-          amountCents: pesosToCents(line.amountPesos),
-          reference: `${line.paymentLabel} (Combinado)`,
-        })),
-        printablePayments: activeLines.map((line) => ({
-          label: line.paymentLabel,
-          amountPesos: line.amountPesos,
-        })),
-      };
-    }
-
-    const tenderedCents =
-      p.isCashPayment &&
-      p.cashTenderedPesos !== null &&
-      pesosToCents(p.cashTenderedPesos) >= targetTotalCents
-        ? pesosToCents(p.cashTenderedPesos)
-        : targetTotalCents;
-
-    return {
-      backendPayments: [
-        {
-          method: p.selectedPayOption.backendMethod,
-          amountCents: tenderedCents,
-          reference: defaultReference,
-        },
-      ],
-      printablePayments: [
-        {
-          label: p.paymentLabel,
-          amountPesos: centsToPesos(tenderedCents),
-        },
-      ],
-    };
-  };
+  ) =>
+    buildPaymentsPayload({
+      splitPayments: p.splitPayments,
+      isCashPayment: p.isCashPayment,
+      cashTenderedPesos: p.cashTenderedPesos,
+      selectedPayOption: p.selectedPayOption,
+      paymentLabel: p.paymentLabel,
+      targetTotalCents,
+      defaultReference,
+    });
 
   const completeSale = (receipt: PosLastReceipt, finalPesos: number) => {
     setLastReceipt(receipt);
@@ -183,9 +134,9 @@ export function usePosCheckout(p: UsePosCheckoutParams) {
         ? Math.round((totals.discountPesos / (totals.grossPesos || 1)) * 100)
         : 0;
     const offlineFolio = generateOfflineFolio(p.sucursal);
-    const shared = buildSharedSaleData(manualRef);
+    const shared = createSharedSaleData(manualRef);
     const fiscalOptions = buildFiscalOptions(p.comprobante, selectedCustomer);
-    const { backendPayments, printablePayments } = buildPaymentsPayload(
+    const { backendPayments, printablePayments } = createPaymentsPayload(
       finalCents,
       shared.reference,
     );
@@ -199,7 +150,7 @@ export function usePosCheckout(p: UsePosCheckoutParams) {
     const customerLabel = selectedCustomer
       ? selectedCustomer.fullName
       : customerSearch || defaultCustomerLabel;
-    const printableItems = buildPrintableItems();
+    const printableItems = buildPrintableItems(cart, generalDiscountPercent);
 
     OfflineSyncService.enqueueSale({
       idempotencyKey,
@@ -288,13 +239,13 @@ export function usePosCheckout(p: UsePosCheckoutParams) {
       return;
     }
 
-    const printableItems = buildPrintableItems();
+    const printableItems = buildPrintableItems(cart, generalDiscountPercent);
     const customerLabel = selectedCustomer
       ? selectedCustomer.fullName
       : customerSearch || defaultCustomerLabel;
 
     try {
-      const shared = buildSharedSaleData(safeRef);
+      const shared = createSharedSaleData(safeRef);
       const preview = await SalesApi.previewSale(p.token, {
         items: shared.items,
         customerId: shared.customerId,
@@ -302,7 +253,7 @@ export function usePosCheckout(p: UsePosCheckoutParams) {
       });
 
       const fiscalOptions = buildFiscalOptions(p.comprobante, selectedCustomer);
-      const { backendPayments, printablePayments } = buildPaymentsPayload(
+      const { backendPayments, printablePayments } = createPaymentsPayload(
         preview.totalCents,
         shared.reference,
       );

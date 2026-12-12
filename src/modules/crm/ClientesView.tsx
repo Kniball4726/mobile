@@ -30,7 +30,7 @@ export const ClientesView: React.FC<ClientesViewProps> = ({
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-4 transition-colors">
-      <div className="justi-title-strip">Clientes</div>
+      <h1 className="justi-title-strip">Clientes</h1>
 
       <div className="p-2 sm:p-4 space-y-2.5 flex-1 max-w-[1440px] w-full mx-auto">
         {crm.error && <div className="justi-alert-error">{crm.error}</div>}

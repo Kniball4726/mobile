@@ -19,6 +19,9 @@ export const DrawerFooter: React.FC<DrawerFooterProps> = ({
       <button
         type="button"
         onClick={onToggleDarkMode}
+        aria-label="Modo oscuro"
+        role="switch"
+        aria-checked={isDark}
         className="w-full flex items-center justify-between px-3 py-2 rounded-md font-semibold text-xs text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition shadow-xs"
       >
         <div className="flex items-center gap-2.5">
@@ -30,13 +33,13 @@ export const DrawerFooter: React.FC<DrawerFooterProps> = ({
           <span>Modo Oscuro</span>
         </div>
         <span
-          className={`text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider ${
+          className={`text-xs px-1.5 py-0.5 rounded font-semibold ${
             isDark
               ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
               : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
           }`}
         >
-          {isDark ? 'ACTIVADO' : 'DESACTIVADO'}
+          {isDark ? 'Activo' : 'Inactivo'}
         </span>
       </button>
     )}

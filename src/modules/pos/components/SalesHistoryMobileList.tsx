@@ -67,8 +67,12 @@ export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
   return (
     <div className="md:hidden space-y-2">
       {loading ? (
-        <div className="p-6 text-center text-xs text-slate-600">
-          Consultando ventas en MongoDB Atlas...
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-6 text-center text-xs text-slate-600"
+        >
+          Consultando ventas…
         </div>
       ) : sales.length === 0 ? (
         <div className="p-6 text-center text-xs text-slate-600 bg-white border border-slate-200 rounded space-y-1">
@@ -154,7 +158,9 @@ export const SalesHistoryMobileList: React.FC<SalesHistoryMobileListProps> = ({
                       className="px-2.5 py-1 rounded border border-red-400 bg-white text-red-700 font-bold text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
                     >
                       <Ban className="h-3 w-3" />
-                      <span>{cancellingId === sale._id ? 'Anulando...' : 'Anular'}</span>
+                      <span aria-live="polite">
+                        {cancellingId === sale._id ? 'Anulando…' : 'Anular'}
+                      </span>
                     </button>
                   )}
                 </div>

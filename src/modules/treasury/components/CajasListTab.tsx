@@ -128,9 +128,9 @@ export const CajasListTab: React.FC<CajasListTabProps> = ({
 
   return (
     <>
-      <div className="justi-title-strip">
+      <h1 className="justi-title-strip">
         {canOperateCash ? 'Cajas' : 'Auditoría de Cajas (Solo Lectura)'}
-      </div>
+      </h1>
       <div className="p-2.5 sm:p-4 space-y-3 flex-1 max-w-[1440px] w-full mx-auto">
         {feedback && <div className="justi-alert-success">{feedback}</div>}
 

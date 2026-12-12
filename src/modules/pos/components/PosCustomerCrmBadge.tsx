@@ -32,6 +32,7 @@ export const PosCustomerCrmBadge: React.FC<PosCustomerCrmBadgeProps> = ({
         selectedCustomer.activeDiscount.percentage > 0 ? (
           <label className="inline-flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-400 cursor-pointer">
             <input
+              name="apply-crm-discount"
               type="checkbox"
               checked={applyCrmDiscount}
               onChange={(e) => setApplyCrmDiscount(e.target.checked)}

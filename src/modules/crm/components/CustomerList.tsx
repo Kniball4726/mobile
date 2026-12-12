@@ -59,13 +59,18 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <span className="shrink-0">Buscar:</span>
+          <label className="shrink-0" htmlFor="customer-search">
+            Buscar:
+          </label>
           <input
+            id="customer-search"
+            name="customerSearch"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            autoComplete="off"
             placeholder="Nombre, email, DNI o CUIT..."
-            className="w-full sm:w-64 rounded border border-slate-300 bg-white px-2.5 py-1.5 sm:py-1 text-sm sm:text-xs text-slate-900 focus:outline-none"
+            className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none sm:w-64 sm:py-1 sm:text-sm"
           />
         </div>
       </div>

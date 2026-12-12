@@ -61,6 +61,7 @@ export const UserCreateForm: React.FC<UserCreateFormProps> = ({
           onClick={onRefresh}
           className="rounded bg-white/20 p-1 hover:bg-white/30"
           title="Actualizar lista"
+          aria-label="Actualizar lista de usuarios"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
         </button>

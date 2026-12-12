@@ -59,12 +59,18 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
         <div className="lg:col-span-5 space-y-2.5 text-xs">
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
             <div>
-              <label className="block sm:inline sm:w-20 font-semibold text-slate-700 dark:text-slate-200 mb-0.5 sm:mb-0">
+              <label
+                htmlFor="pos-sale-date"
+                className="block sm:inline sm:w-20 font-semibold text-slate-700 dark:text-slate-200 mb-0.5 sm:mb-0"
+              >
                 Fecha:
               </label>
               <input
+                id="pos-sale-date"
+                name="sale-date"
                 type="text"
                 readOnly
+                autoComplete="off"
                 value={todayFormatted}
                 className="justi-input w-full sm:w-28 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 dark:border-slate-700"
               />
@@ -99,12 +105,18 @@ export const PosCustomerHeader: React.FC<PosCustomerHeaderProps> = ({
           />
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-            <label className="sm:w-20 font-semibold text-slate-700 dark:text-slate-200">
+            <label
+              htmlFor="pos-cashier-name"
+              className="sm:w-20 font-semibold text-slate-700 dark:text-slate-200"
+            >
               Vendedor:
             </label>
             <input
+              id="pos-cashier-name"
+              name="cashier-name"
               type="text"
               readOnly
+              autoComplete="off"
               value={user.fullName}
               className="justi-input w-full sm:w-52 bg-slate-100 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-100 dark:border-slate-700 cursor-default"
             />

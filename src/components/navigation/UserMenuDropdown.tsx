@@ -26,6 +26,9 @@ export const UserMenuDropdown: React.FC<UserMenuDropdownProps> = ({
       <button
         type="button"
         onClick={onToggle}
+        aria-label={`Menú de usuario de ${firstName}`}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
         className="justi-nav-pill text-xs px-2 sm:px-2.5 flex items-center"
       >
         <span className="max-w-[125px] sm:max-w-none truncate font-bold">

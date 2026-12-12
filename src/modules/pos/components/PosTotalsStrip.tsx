@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatPesos } from '../../../utils/formatters';
 import { PosCartTotals } from '../utils/pos-calculations';
 
 interface PosTotalsStripProps {
@@ -13,7 +14,7 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
           Total Neto
         </div>
         <div className="rounded bg-slate-200 dark:bg-slate-800 dark:text-slate-100 px-2 py-1 text-right font-mono font-bold">
-          {totals.netWithoutTax.toFixed(2)}
+          {formatPesos(totals.netWithoutTax)}
         </div>
       </div>
       <div>
@@ -21,7 +22,7 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
           Total Exento
         </div>
         <div className="rounded bg-slate-200 dark:bg-slate-800 dark:text-slate-100 px-2 py-1 text-right font-mono font-bold">
-          0.00
+          {formatPesos(0)}
         </div>
       </div>
       <div>
@@ -29,7 +30,7 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
           Total I.V.A.
         </div>
         <div className="rounded bg-slate-200 dark:bg-slate-800 dark:text-slate-100 px-2 py-1 text-right font-mono font-bold">
-          {totals.ivaAmount.toFixed(2)}
+          {formatPesos(totals.ivaAmount)}
         </div>
       </div>
       <div>
@@ -37,7 +38,7 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
           Imp. Internos
         </div>
         <div className="rounded bg-slate-200 dark:bg-slate-800 dark:text-slate-100 px-2 py-1 text-right font-mono font-bold">
-          0.00
+          {formatPesos(0)}
         </div>
       </div>
       <div>
@@ -46,8 +47,8 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
         </div>
         <div className="rounded bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 py-1 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">
           {totals.discountPesos > 0
-            ? `-${totals.discountPesos.toFixed(2)}`
-            : '0.00'}
+            ? `-${formatPesos(totals.discountPesos)}`
+            : formatPesos(0)}
         </div>
       </div>
       <div>
@@ -55,7 +56,7 @@ export const PosTotalsStrip: React.FC<PosTotalsStripProps> = ({ totals }) => {
           T O T A L
         </div>
         <div className="rounded bg-white dark:bg-slate-800 border border-[#1B5E91] dark:border-sky-500 px-2 py-1 text-right font-mono font-extrabold text-[#1B5E91] dark:text-sky-300">
-          ${totals.finalTotalPesos.toFixed(2)}
+          ${formatPesos(totals.finalTotalPesos)}
         </div>
       </div>
     </div>

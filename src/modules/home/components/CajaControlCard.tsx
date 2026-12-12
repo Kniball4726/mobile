@@ -10,7 +10,7 @@ interface CajaControlCardProps {
 }
 
 const BASE =
-  'col-span-2 sm:col-span-1 h-28 sm:h-32 sm:w-44 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-md active:scale-[0.97] transition-all duration-200 border-2 ring-4 text-white group relative overflow-hidden';
+  'justi-cash-action col-span-2 sm:col-span-1';
 
 /** Tarjeta principal del cajero: abrir turno (caja cerrada) o cerrar y arquear (caja abierta). */
 export const CajaControlCard: React.FC<CajaControlCardProps> = ({
@@ -24,25 +24,19 @@ export const CajaControlCard: React.FC<CajaControlCardProps> = ({
       <button
         type="button"
         onClick={onOpen}
-        className={`${BASE} bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 border-emerald-300 dark:border-emerald-400 ring-emerald-500/25`}
+        className={`${BASE} justi-cash-action--open`}
         title="Abrir turno de caja para comenzar a vender"
       >
-        <div className="absolute top-1.5 right-1.5">
-          <span className="flex h-2.5 w-2.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
-          </span>
-        </div>
-        <div className="p-2 rounded-full bg-white/20 mb-1 shadow-inner group-hover:scale-110 transition-transform">
+        <div className="rounded-lg bg-white/15 p-2">
           <DoorOpen className="h-6 w-6 text-white" />
         </div>
-        <span className="text-xs sm:text-sm font-black tracking-wide uppercase leading-tight drop-shadow-xs">
+        <span className="text-sm font-bold leading-tight">
           Abrir Caja
         </span>
-        <span className="text-[10px] font-semibold text-emerald-100 mt-0.5 leading-none">
+        <span className="text-sm font-medium text-white/90">
           Habilitar turno de venta
         </span>
-        <span className="mt-1 text-[9px] font-bold bg-amber-400/90 text-slate-900 px-2 py-0.5 rounded-full shadow-xs">
+        <span className="mt-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
           Turno Cerrado
         </span>
       </button>
@@ -53,28 +47,22 @@ export const CajaControlCard: React.FC<CajaControlCardProps> = ({
     <button
       type="button"
       onClick={onClose}
-      className={`${BASE} bg-gradient-to-br from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 border-rose-300 dark:border-rose-400 ring-rose-500/25`}
+      className={`${BASE} justi-cash-action--closed`}
       title="Realizar arqueo y cerrar turno de caja"
     >
-      <div className="absolute top-1.5 right-1.5">
-        <span className="flex h-2.5 w-2.5 relative">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
-        </span>
-      </div>
-      <div className="p-2 rounded-full bg-white/20 mb-1 shadow-inner group-hover:scale-110 transition-transform">
+      <div className="rounded-lg bg-white/15 p-2">
         <Lock className="h-6 w-6 text-white" />
       </div>
-      <span className="text-xs sm:text-sm font-black tracking-wide uppercase leading-tight drop-shadow-xs">
+      <span className="text-sm font-bold leading-tight">
         Cerrar Caja
       </span>
-      <span className="text-[10px] font-semibold text-rose-100 mt-0.5 leading-none">
+      <span className="text-sm font-medium text-white/90">
         Arqueo y fin de turno
       </span>
-      <span className="mt-1 text-[9px] font-bold bg-white/25 px-2 py-0.5 rounded-full text-white shadow-xs">
+      <span className="mt-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
         {activeRegister
           ? `Saldo: $${activeRegister.currentBalance.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`
-          : '🟢 Caja Abierta'}
+          : 'Caja Abierta'}
       </span>
     </button>
   );

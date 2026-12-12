@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ActiveScreen,
   CompanyRecord,
@@ -79,6 +79,61 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   onCloseCaja,
   onLogout,
 }) => {
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const drawer = drawerRef.current;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const getFocusableElements = () =>
+      drawer?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+    const focusableElements = getFocusableElements();
+    focusableElements?.[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !drawer) return;
+      const elements = getFocusableElements();
+      if (!elements?.length) {
+        event.preventDefault();
+        drawer.focus();
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const { isMaster, isCrmOnly, isAdmin } = getNavPermissions(user.role);
@@ -104,10 +159,18 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     <div className="fixed inset-0 z-50 overflow-hidden">
       <div
         onClick={onClose}
+        aria-hidden="true"
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
       />
 
-      <aside className="fixed inset-y-0 left-0 max-w-full flex">
+      <aside
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú principal"
+        tabIndex={-1}
+        className="fixed inset-y-0 left-0 max-w-full flex"
+      >
         <div className="w-80 max-w-[85vw] bg-white dark:bg-slate-900 shadow-2xl flex flex-col border-r border-[#80AED8] dark:border-slate-800 animate-in slide-in-from-left duration-200">
           <DrawerHeader
             user={user}

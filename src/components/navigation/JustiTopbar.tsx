@@ -90,6 +90,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-1.5">
           <div className="flex items-center gap-1 sm:gap-2">
             <button
+              aria-expanded={isDrawerOpen}
               type="button"
               onClick={() => setIsDrawerOpen(true)}
               className="p-1.5 rounded-md hover:bg-white/15 text-white flex items-center justify-center transition active:scale-95"
@@ -106,6 +107,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
                 onNavigate('BIENVENIDO');
               }}
               className="flex items-center gap-2 rounded px-1.5 py-0.5 hover:bg-white/10 transition-colors"
+              aria-label="Ir al inicio"
               title={
                 isMaster
                   ? 'Ir a Inicio - JustiMobile Master'
@@ -152,7 +154,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
                 onClick={onToggleDarkMode}
                 className="p-1 sm:p-1.5 rounded-md hover:bg-white/15 text-white flex items-center justify-center transition active:scale-90"
                 title={isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
-                aria-label="Alternar modo oscuro"
+                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               >
                 {isDark ? (
                   <Sun className="h-4 w-4 text-amber-300 animate-in spin-in-90 duration-200" />

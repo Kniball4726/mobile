@@ -44,15 +44,16 @@ export const MasterControlView: React.FC<MasterControlViewProps> = ({
     handleRefresh,
     handleSelectCompanyForIntegrations,
     security,
+    webhooks,
     mp,
     afip,
   } = useMasterDashboard(token);
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-16 sm:pb-4 transition-colors">
-      <div className="justi-title-strip">
+      <h1 className="justi-title-strip">
         Control Master &amp; Integraciones Externas
-      </div>
+      </h1>
 
       <MasterTabsBar
         currentTab={currentTab}
@@ -143,20 +144,20 @@ export const MasterControlView: React.FC<MasterControlViewProps> = ({
             onCreateKey={security.handleCreateKey}
             apiKeys={security.apiKeys}
             onRevokeKey={security.handleRevokeKey}
-            webhooks={security.webhooks}
-            newWebhookName={security.newWebhookName}
-            setNewWebhookName={security.setNewWebhookName}
-            newWebhookUrl={security.newWebhookUrl}
-            setNewWebhookUrl={security.setNewWebhookUrl}
-            selectedWebhookEvents={security.selectedWebhookEvents}
-            toggleWebhookEvent={security.toggleWebhookEvent}
-            createdWebhookSecret={security.createdWebhookSecret}
-            webhookCopied={security.webhookCopied}
-            onCopyWebhookSecret={security.handleCopyWebhookSecret}
-            onCreateWebhook={security.handleCreateWebhook}
-            onTestWebhook={security.handleTestWebhook}
-            testingWebhookId={security.testingWebhookId}
-            onDeleteWebhook={security.handleDeleteWebhook}
+            webhooks={webhooks.webhooks}
+            newWebhookName={webhooks.newWebhookName}
+            setNewWebhookName={webhooks.setNewWebhookName}
+            newWebhookUrl={webhooks.newWebhookUrl}
+            setNewWebhookUrl={webhooks.setNewWebhookUrl}
+            selectedWebhookEvents={webhooks.selectedWebhookEvents}
+            toggleWebhookEvent={webhooks.toggleWebhookEvent}
+            createdWebhookSecret={webhooks.createdWebhookSecret}
+            webhookCopied={webhooks.webhookCopied}
+            onCopyWebhookSecret={webhooks.handleCopyWebhookSecret}
+            onCreateWebhook={webhooks.handleCreateWebhook}
+            onTestWebhook={webhooks.handleTestWebhook}
+            testingWebhookId={webhooks.testingWebhookId}
+            onDeleteWebhook={webhooks.handleDeleteWebhook}
           />
         )}
 

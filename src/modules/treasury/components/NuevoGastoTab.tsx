@@ -35,7 +35,7 @@ export const NuevoGastoTab: React.FC<NuevoGastoTabProps> = ({
 }) => {
   return (
     <>
-      <div className="justi-title-strip">Nuevo Gasto</div>
+      <h1 className="justi-title-strip">Nuevo Gasto</h1>
       <form
         onSubmit={onSubmit}
         className="p-3 sm:p-4 flex-1 flex flex-col items-center space-y-4"

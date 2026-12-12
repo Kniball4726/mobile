@@ -87,6 +87,7 @@ export const DrawerNavSection: React.FC<DrawerNavSectionProps> = ({
             key={item.id}
             type="button"
             onClick={() => onSelect(item)}
+            aria-current={isActive ? 'page' : undefined}
             className={`w-full flex items-center gap-3 px-3 py-2 rounded-md font-semibold transition ${
               isActive
                 ? 'bg-[#DCEAF7] dark:bg-slate-800 text-[#1B5E91] dark:text-blue-400 font-bold'

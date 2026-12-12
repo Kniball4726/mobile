@@ -1,6 +1,7 @@
 import React from 'react';
 import { QrCode } from 'lucide-react';
 import { CustomerItem } from '../../../types/domain.types';
+import { formatPesos } from '../../../utils/formatters';
 import {
   MP_QR_PAYMENT_LABEL,
   PaymentMethodOption,
@@ -57,6 +58,9 @@ export const PosPaymentDesktopTable: React.FC<PosPaymentDesktopTableProps> = ({
             <td className="p-1.5 font-bold">1</td>
             <td className="p-1.5">
               <select
+                name="desktop-payment-method"
+                autoComplete="off"
+                aria-label="Forma de pago"
                 value={paymentLabel}
                 onChange={(e) => setPaymentLabel(e.target.value)}
                 className="justi-select w-64 font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:border-slate-700"
@@ -70,9 +74,11 @@ export const PosPaymentDesktopTable: React.FC<PosPaymentDesktopTableProps> = ({
             </td>
             <td className="p-1.5 text-right font-mono">
               <input
+                name="desktop-gross-total"
                 type="text"
                 readOnly
-                value={totals.grossPesos.toFixed(2)}
+                aria-label="Importe sin descuentos ni recargos"
+                value={formatPesos(totals.grossPesos)}
                 className="justi-input w-28 text-right font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:border-slate-700"
               />
             </td>
@@ -83,6 +89,9 @@ export const PosPaymentDesktopTable: React.FC<PosPaymentDesktopTableProps> = ({
                     Plan:
                   </span>
                   <select
+                    name="desktop-card-plan"
+                    autoComplete="off"
+                    aria-label="Plan de tarjeta"
                     value={selectedCardPlan}
                     onChange={(e) => setSelectedCardPlan(e.target.value)}
                     className="justi-select text-xs font-semibold w-full max-w-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:border-slate-700"
@@ -108,17 +117,21 @@ export const PosPaymentDesktopTable: React.FC<PosPaymentDesktopTableProps> = ({
             </td>
             <td className="p-1.5 text-right font-mono">
               <input
+                name="desktop-active-discount"
                 type="text"
                 readOnly
                 value={activeDiscountPercent.toFixed(2)}
+                aria-label="Porcentaje de descuento o recargo"
                 className="justi-input w-16 text-right bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:border-slate-700"
               />
             </td>
             <td className="p-1.5 text-right font-mono">
               <input
+                name="desktop-final-total"
                 type="text"
                 readOnly
-                value={totals.finalTotalPesos.toFixed(2)}
+                aria-label="Importe total con descuentos o recargos"
+                value={formatPesos(totals.finalTotalPesos)}
                 className="justi-input w-28 text-right font-extrabold text-[#1B5E91] dark:text-sky-300 bg-white dark:bg-slate-900 dark:border-slate-700"
               />
             </td>
@@ -129,11 +142,11 @@ export const PosPaymentDesktopTable: React.FC<PosPaymentDesktopTableProps> = ({
             <td colSpan={2} className="p-2">
               TOTALES
             </td>
-            <td className="p-2 text-right">${totals.grossPesos.toFixed(2)}</td>
+            <td className="p-2 text-right">${formatPesos(totals.grossPesos)}</td>
             <td colSpan={2} className="p-2 text-right">
-              Descuentos/Recargos aplicados: ${totals.discountPesos.toFixed(2)}
+              Descuentos/Recargos aplicados: ${formatPesos(totals.discountPesos)}
             </td>
-            <td className="p-2 text-right">${totals.finalTotalPesos.toFixed(2)}</td>
+            <td className="p-2 text-right">${formatPesos(totals.finalTotalPesos)}</td>
           </tr>
         </tfoot>
       </table>

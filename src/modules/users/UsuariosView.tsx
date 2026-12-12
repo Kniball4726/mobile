@@ -19,9 +19,9 @@ export const UsuariosView: React.FC<UsuariosViewProps> = ({
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] pb-24 sm:pb-0">
-      <div className="justi-title-strip">
+      <h1 className="justi-title-strip">
         Operadores y Asignación de Sucursal (LOCALES / CARRERAS)
-      </div>
+      </h1>
 
       <div className="p-3 sm:p-4 space-y-4 flex-1 max-w-[1440px] w-full mx-auto">
         {mgmt.error && <div className="justi-alert-error">{mgmt.error}</div>}

@@ -25,10 +25,16 @@ export const PosReceiptMetaFields: React.FC<PosReceiptMetaFieldsProps> = ({
   return (
     <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-2 text-xs">
       <div className="col-span-2 sm:col-span-1 flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-2">
-        <label className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200">
+        <label
+          htmlFor="pos-receipt-type"
+          className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200"
+        >
           Comprobante:
         </label>
         <select
+          id="pos-receipt-type"
+          name="receipt-type"
+          autoComplete="off"
           value={comprobante}
           onChange={(e) => setComprobante(e.target.value)}
           className="justi-select w-full lg:w-48 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 dark:border-slate-700"
@@ -42,10 +48,16 @@ export const PosReceiptMetaFields: React.FC<PosReceiptMetaFieldsProps> = ({
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-2">
-        <label className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200">
+        <label
+          htmlFor="pos-branch"
+          className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200"
+        >
           Sucursal:
         </label>
         <select
+          id="pos-branch"
+          name="branch"
+          autoComplete="off"
           value={isBranchLocked ? assignedBranch : sucursal}
           disabled={isBranchLocked}
           onChange={(e) => setSucursal(e.target.value as 'LOCALES' | 'CARRERAS')}
@@ -62,14 +74,21 @@ export const PosReceiptMetaFields: React.FC<PosReceiptMetaFieldsProps> = ({
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-2">
-        <label className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200">
+        <label
+          htmlFor="pos-remito-number"
+          className="lg:w-24 font-semibold text-slate-700 dark:text-slate-200"
+        >
           Nº Remito:
         </label>
         <input
+          id="pos-remito-number"
+          name="delivery-note-number"
           type="text"
           value={remitoNumber}
+          autoComplete="off"
+          spellCheck={false}
           onChange={(e) => setRemitoNumber(e.target.value)}
-          placeholder="Opcional"
+          placeholder="Opcional…"
           className="justi-input w-full lg:w-48 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 dark:border-slate-700"
         />
       </div>

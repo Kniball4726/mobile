@@ -25,7 +25,7 @@ export const OperacionCajaTab: React.FC<OperacionCajaTabProps> = ({
 }) => {
   return (
     <>
-      <div className="justi-title-strip">Registrar Operación de Caja</div>
+      <h1 className="justi-title-strip">Registrar Operación de Caja</h1>
       <form
         onSubmit={onSubmit}
         className="p-3 sm:p-4 flex-1 flex flex-col items-center space-y-4"

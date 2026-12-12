@@ -2,6 +2,7 @@ import React from 'react';
 import { Trash2 } from 'lucide-react';
 import { useBranding } from '../../../context/BrandingContext';
 import { CartItem } from '../../../types/domain.types';
+import { formatPesos } from '../../../utils/formatters';
 import { calculateCartLine } from '../utils/pos-calculations';
 import { PosDiscountControl } from './PosDiscountControl';
 
@@ -93,8 +94,11 @@ export const PosCartDesktopTable: React.FC<PosCartDesktopTableProps> = ({
                   </td>
                   <td className="p-1.5 text-center">
                     <input
+                      name={`quantity-${item.product._id}`}
                       type="number"
                       min={1}
+                      autoComplete="off"
+                      aria-label={`Cantidad de ${item.product.name}`}
                       value={item.quantity}
                       onChange={(e) =>
                         onUpdateQuantity(
@@ -111,9 +115,12 @@ export const PosCartDesktopTable: React.FC<PosCartDesktopTableProps> = ({
                         $
                       </span>
                       <input
+                        name={`unit-price-${item.product._id}`}
                         type="number"
                         step="0.01"
                         min="0"
+                        autoComplete="off"
+                        aria-label={`Precio unitario de ${item.product.name}`}
                         value={unitPrice}
                         onChange={(e) => {
                           const val =
@@ -139,10 +146,10 @@ export const PosCartDesktopTable: React.FC<PosCartDesktopTableProps> = ({
                     />
                   </td>
                   <td className="p-1.5 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 bg-slate-200 dark:bg-slate-700/80">
-                    {priceWithDesc.toFixed(2)}
+                    {formatPesos(priceWithDesc)}
                   </td>
                   <td className="p-1.5 text-right font-mono text-slate-900 dark:text-slate-100 bg-slate-200 dark:bg-slate-700/80">
-                    {subSinImp.toFixed(2)}
+                    {formatPesos(subSinImp)}
                   </td>
                   <td className="p-1.5 text-center font-mono text-slate-900 dark:text-slate-100 bg-slate-200 dark:bg-slate-700/80">
                     21.00
@@ -151,12 +158,13 @@ export const PosCartDesktopTable: React.FC<PosCartDesktopTableProps> = ({
                     0.00
                   </td>
                   <td className="p-1.5 text-right font-mono font-bold text-slate-900 dark:text-slate-100 bg-slate-200 dark:bg-slate-700/80">
-                    {lineTotal.toFixed(2)}
+                    {formatPesos(lineTotal)}
                   </td>
                   <td className="p-1.5 text-center">
                     <button
                       type="button"
                       onClick={() => onUpdateQuantity(item.product._id, 0)}
+                      aria-label={`Eliminar ${item.product.name} del carrito`}
                       className="rounded border border-[#80AED8] dark:border-slate-600 bg-[#DCEAF7] dark:bg-slate-700 p-1 text-[#1B5E91] dark:text-sky-300 hover:bg-red-100 dark:hover:bg-red-900/40 hover:text-red-700 dark:hover:text-red-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

@@ -9,6 +9,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { useBranding } from '../../../context/BrandingContext';
+import { formatDateTimeAR, formatPesos } from '../../../utils/formatters';
 import {
   buildWhatsAppReceiptUrl,
   PrintableReceiptData,
@@ -50,7 +51,7 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
     branch: lastReceipt.branch,
     receiptNumber: lastReceipt.receiptNumber,
     dateFormatted:
-      lastReceipt.createdAtFormatted || new Date().toLocaleString('es-AR'),
+      lastReceipt.createdAtFormatted || formatDateTimeAR(new Date()),
     customerLabel: lastReceipt.customerLabel || 'Consumidor Final',
     cashierName,
     items: lastReceipt.items || [],
@@ -89,8 +90,16 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
   if (lastReceipt.isOffline) {
     return (
       <div className="p-3 rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 shadow-sm">
-        <div className="flex items-start sm:items-center gap-2.5">
-          <WifiOff className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0 animate-pulse" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex items-start sm:items-center gap-2.5"
+        >
+          <WifiOff
+            aria-hidden="true"
+            className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0 animate-pulse motion-reduce:animate-none"
+          />
           <div>
             <span className="font-bold uppercase tracking-wider text-[11px] text-amber-800 dark:text-amber-300">
               [Modo Offline Parcial] Venta Guardada en Dispositivo:
@@ -101,10 +110,10 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
             </span>{' '}
             por{' '}
             <strong className="font-bold">
-              ${lastReceipt.totalPesos.toLocaleString('es-AR')}
+              ${formatPesos(lastReceipt.totalPesos)}
             </strong>
             {lastReceipt.changeDuePesos && lastReceipt.changeDuePesos > 0
-              ? ` • Vuelto: $${lastReceipt.changeDuePesos.toLocaleString('es-AR')}`
+              ? ` • Vuelto: $${formatPesos(lastReceipt.changeDuePesos)}`
               : ''}
             {lastReceipt.discountApplied > 0 &&
               ` (Descuento ${lastReceipt.discountApplied}% aplicado)`}
@@ -123,7 +132,12 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
 
   return (
     <div className="space-y-2">
-      <div className="justi-alert-success flex flex-col gap-1.5">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="justi-alert-success flex flex-col gap-1.5"
+      >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-start sm:items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5 sm:mt-0" />
@@ -134,13 +148,13 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
               </span>{' '}
               por{' '}
               <strong>
-                ${lastReceipt.totalPesos.toLocaleString('es-AR')}
+                ${formatPesos(lastReceipt.totalPesos)}
               </strong>
               {lastReceipt.changeDuePesos && lastReceipt.changeDuePesos > 0 ? (
                 <>
                   {' '}•{' '}
                   <strong className="text-emerald-800 dark:text-emerald-300">
-                    Vuelto: ${lastReceipt.changeDuePesos.toLocaleString('es-AR')}
+                    Vuelto: ${formatPesos(lastReceipt.changeDuePesos)}
                   </strong>
                 </>
               ) : null}
@@ -188,7 +202,10 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
       </div>
 
       {lastReceipt.afipError && !afip && (
-        <div className="p-2.5 rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-2.5 rounded border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2"
+        >
           <div className="flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
@@ -200,11 +217,17 @@ export const PosReceiptAlert: React.FC<PosReceiptAlertProps> = ({
             <button
               type="button"
               disabled={retryingAfip}
+              aria-busy={retryingAfip}
               onClick={onRetryAfip}
               className="px-2.5 py-1 rounded border border-amber-500 bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-bold text-[11px] hover:bg-amber-100 flex items-center gap-1 disabled:opacity-50"
             >
-              <RefreshCw className={`h-3 w-3 ${retryingAfip ? 'animate-spin' : ''}`} />
-              <span>{retryingAfip ? 'Emitiendo...' : 'Reintentar AFIP'}</span>
+              <RefreshCw
+                aria-hidden="true"
+                className={`h-3 w-3 ${retryingAfip ? 'animate-spin motion-reduce:animate-none' : ''}`}
+              />
+              <span aria-live="polite">
+                {retryingAfip ? 'Emitiendo…' : 'Reintentar AFIP'}
+              </span>
             </button>
           )}
         </div>

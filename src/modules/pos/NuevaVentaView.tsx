@@ -14,10 +14,7 @@ import { JUSTI_CARD_PLANS, JUSTI_PAYMENT_METHODS } from './constants/pos.constan
 import { usePosCart } from './hooks/usePosCart';
 import { usePosCheckout } from './hooks/usePosCheckout';
 import { usePosCustomer } from './hooks/usePosCustomer';
-import {
-  isCardPaymentMethod,
-  SplitPaymentDraft,
-} from './utils/pos-calculations';
+import { usePosPaymentState } from './hooks/usePosPaymentState';
 
 export { JUSTI_PAYMENT_METHODS, JUSTI_CARD_PLANS };
 
@@ -56,11 +53,6 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
   const [comprobante, setComprobante] = useState('Nota de Venta');
   const [sucursal, setSucursal] = useState<'LOCALES' | 'CARRERAS'>(assignedBranch);
   const [remitoNumber, setRemitoNumber] = useState('');
-  const [paymentLabel, setPaymentLabel] = useState('Efectivo');
-  const [selectedCardPlan, setSelectedCardPlan] = useState<string>(JUSTI_CARD_PLANS[0]);
-  const [cashTenderedInput, setCashTenderedInput] = useState('');
-  const [splitPayments, setSplitPayments] = useState<SplitPaymentDraft[]>([]);
-  const [generalObservations, setGeneralObservations] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const posCart = usePosCart({ token, products, categories, onError: setError });
@@ -70,6 +62,9 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
     preselectedCustomer,
     consumidorFinalMode,
     onCrmDiscountActive: posCart.applyCrmDiscountToCart,
+  });
+  const paymentState = usePosPaymentState({
+    totalPesos: posCart.totals.finalTotalPesos,
   });
 
   const lastCustomerIdRef = useRef<string | null>(null);
@@ -84,81 +79,11 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
 
   useBarcodeScanner({ onScan: posCart.handleBarcodeOrSkuLookup, enabled: !isCameraOpen });
 
-  const selectedPayOption =
-    JUSTI_PAYMENT_METHODS.find((m) => m.label === paymentLabel) || JUSTI_PAYMENT_METHODS[0];
-  const isCardPayment = isCardPaymentMethod(paymentLabel, selectedPayOption.backendMethod);
-  const isCashPayment = selectedPayOption.backendMethod === 'CASH';
-  const parsedCash = parseFloat(cashTenderedInput);
-  const cashTenderedPesos = !isNaN(parsedCash) && parsedCash > 0 ? parsedCash : null;
-
-  const handleToggleSplitMode = () => {
-    if (splitPayments.length > 0) {
-      setSplitPayments([]);
-      return;
-    }
-    const half = Number((posCart.totals.finalTotalPesos / 2).toFixed(2));
-    const rest = Number(Math.max(0, posCart.totals.finalTotalPesos - half).toFixed(2));
-    setSplitPayments([
-      {
-        id: `sp-${Date.now()}-1`,
-        paymentLabel: 'Efectivo',
-        backendMethod: 'CASH',
-        amountPesos: half,
-      },
-      {
-        id: `sp-${Date.now()}-2`,
-        paymentLabel: JUSTI_PAYMENT_METHODS[4]?.label || 'QR mercado pago',
-        backendMethod: 'TRANSFER',
-        amountPesos: rest,
-      },
-    ]);
-  };
-
-  const handleAddSplitLine = () => {
-    const covered = splitPayments.reduce((s, l) => s + (l.amountPesos || 0), 0);
-    const remaining = Number(
-      Math.max(0, posCart.totals.finalTotalPesos - covered).toFixed(2),
-    );
-    setSplitPayments((prev) => [
-      ...prev,
-      {
-        id: `sp-${Date.now()}-${prev.length + 1}`,
-        paymentLabel: 'Tarjeta debito/credito',
-        backendMethod: 'CARD',
-        amountPesos: remaining,
-      },
-    ]);
-  };
-
-  const handleUpdateSplitLine = (
-    id: string,
-    patch: Partial<Pick<SplitPaymentDraft, 'paymentLabel' | 'amountPesos'>>,
-  ) => {
-    setSplitPayments((prev) =>
-      prev.map((line) => {
-        if (line.id !== id) return line;
-        const nextLabel = patch.paymentLabel ?? line.paymentLabel;
-        const opt = JUSTI_PAYMENT_METHODS.find((m) => m.label === nextLabel);
-        return {
-          ...line,
-          ...patch,
-          backendMethod: opt?.backendMethod ?? line.backendMethod,
-        };
-      }),
-    );
-  };
-
-  const handleRemoveSplitLine = (id: string) => {
-    setSplitPayments((prev) => prev.filter((line) => line.id !== id));
-  };
-
   const resetAfterSale = useCallback(() => {
     posCart.clearCart();
-    setGeneralObservations('');
-    setCashTenderedInput('');
-    setSplitPayments([]);
+    paymentState.resetPaymentState();
     posCustomer.resetCustomer();
-  }, [posCart.clearCart, posCustomer.resetCustomer]);
+  }, [posCart.clearCart, paymentState.resetPaymentState, posCustomer.resetCustomer]);
 
   const checkout = usePosCheckout({
     token,
@@ -169,13 +94,13 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
     sucursal,
     comprobante,
     remitoNumber,
-    paymentLabel,
-    selectedCardPlan,
-    isCardPayment,
-    isCashPayment,
-    cashTenderedPesos,
-    splitPayments,
-    selectedPayOption,
+    paymentLabel: paymentState.paymentLabel,
+    selectedCardPlan: paymentState.selectedCardPlan,
+    isCardPayment: paymentState.isCardPayment,
+    isCashPayment: paymentState.isCashPayment,
+    cashTenderedPesos: paymentState.cashTenderedPesos,
+    splitPayments: paymentState.splitPayments,
+    selectedPayOption: paymentState.selectedPayOption,
     onError: setError,
     onResetAfterSale: resetAfterSale,
     onSaleCompleted,
@@ -184,8 +109,7 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
   const handleCancelSale = () => {
     posCart.clearCart();
     setError(null);
-    setCashTenderedInput('');
-    setSplitPayments([]);
+    paymentState.resetPaymentState();
     posCustomer.resetCustomer();
     onCancel?.();
   };
@@ -193,7 +117,7 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-16 sm:pb-4 transition-colors">
       <div className="justi-title-strip flex items-center justify-between px-3 sm:px-4">
-        <span>Nueva Venta</span>
+        <h1 className="m-0 text-[inherit] font-bold">Nueva Venta</h1>
         {onCancel && (
           <button
             type="button"
@@ -221,7 +145,11 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
           </div>
         )}
 
-        {error && <div className="justi-alert-error">{error}</div>}
+        {error && (
+          <div role="alert" className="justi-alert-error">
+            {error}
+          </div>
+        )}
 
         <PosOfflineBanner
           isOnline={network.isOnline}
@@ -277,19 +205,19 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
         />
 
         <PosPaymentSection
-          paymentLabel={paymentLabel}
-          setPaymentLabel={setPaymentLabel}
-          selectedCardPlan={selectedCardPlan}
-          setSelectedCardPlan={setSelectedCardPlan}
-          isCardPayment={isCardPayment}
-          isCashPayment={isCashPayment}
-          cashTenderedInput={cashTenderedInput}
-          setCashTenderedInput={setCashTenderedInput}
-          splitPayments={splitPayments}
-          onToggleSplitMode={handleToggleSplitMode}
-          onAddSplitLine={handleAddSplitLine}
-          onUpdateSplitLine={handleUpdateSplitLine}
-          onRemoveSplitLine={handleRemoveSplitLine}
+          paymentLabel={paymentState.paymentLabel}
+          setPaymentLabel={paymentState.setPaymentLabel}
+          selectedCardPlan={paymentState.selectedCardPlan}
+          setSelectedCardPlan={paymentState.setSelectedCardPlan}
+          isCardPayment={paymentState.isCardPayment}
+          isCashPayment={paymentState.isCashPayment}
+          cashTenderedInput={paymentState.cashTenderedInput}
+          setCashTenderedInput={paymentState.setCashTenderedInput}
+          splitPayments={paymentState.splitPayments}
+          onToggleSplitMode={paymentState.toggleSplitMode}
+          onAddSplitLine={paymentState.addSplitLine}
+          onUpdateSplitLine={paymentState.updateSplitLine}
+          onRemoveSplitLine={paymentState.removeSplitLine}
           paymentMethods={JUSTI_PAYMENT_METHODS}
           cardPlans={JUSTI_CARD_PLANS}
           totals={posCart.totals}
@@ -297,8 +225,8 @@ export const NuevaVentaView: React.FC<NuevaVentaViewProps> = ({
           selectedCustomer={posCustomer.selectedCustomer}
           customerSearch={posCustomer.customerSearch}
           defaultCustomerLabel={posCustomer.defaultCustomerLabel}
-          generalObservations={generalObservations}
-          setGeneralObservations={setGeneralObservations}
+          generalObservations={paymentState.generalObservations}
+          setGeneralObservations={paymentState.setGeneralObservations}
           submitting={checkout.submitting}
           onCheckout={() => void checkout.handleCheckout()}
           onCancel={handleCancelSale}

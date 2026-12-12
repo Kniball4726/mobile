@@ -1,6 +1,6 @@
 import React from 'react';
 import { BusinessIntelligenceData } from '../../../types/domain.types';
-import { Users, Trophy, Building2 } from 'lucide-react';
+import { Trophy, Building2 } from 'lucide-react';
 
 interface BiStaffLeaderboardProps {
   data: BusinessIntelligenceData;

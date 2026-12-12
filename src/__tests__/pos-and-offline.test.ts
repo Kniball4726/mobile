@@ -9,12 +9,78 @@ import {
   calculatePaymentBalance,
   parseDiscountInput,
 } from '../modules/pos/utils/pos-calculations';
+import {
+  buildPaymentsPayload,
+  buildPrintableItems,
+  buildSharedSaleData,
+} from '../modules/pos/utils/pos-checkout-payload';
 import { getProductStockStatus } from '../modules/products/utils/product-price';
 import { mergeById } from '../utils/catalog-merge';
 import { generateQrSvg } from '../utils/qr-svg';
 import { buildWhatsAppReceiptUrl } from '../utils/receipt-printer';
 
 describe('Mobile POS Calculations, Split Payments, Local QR & Receipt', () => {
+  it('construye payloads de venta y recibo sin cambiar unidades ni referencias', () => {
+    const cart = [
+      {
+        product: {
+          _id: 'p1',
+          externalId: null,
+          categoryId: 'c1',
+          sku: 'SKU-1',
+          barcode: null,
+          name: 'Producto',
+          price: 100,
+          priceCents: 10000,
+          taxRateBasisPoints: 2100,
+          stock: 10,
+          unit: 'UNIT' as const,
+          isActive: true,
+        },
+        quantity: 2,
+      },
+    ];
+
+    const shared = buildSharedSaleData({
+      cart,
+      generalDiscountPercent: 10,
+      selectedCustomer: null,
+      applyCrmDiscount: false,
+      paymentLabel: 'Tarjeta',
+      isCardPayment: true,
+      selectedCardPlan: '1 pago',
+      customerSearch: '',
+      defaultCustomerLabel: 'Consumidor Final',
+      remitoNumber: 'R-1',
+    });
+    const payments = buildPaymentsPayload({
+      splitPayments: [],
+      isCashPayment: false,
+      cashTenderedPesos: null,
+      selectedPayOption: {
+        label: 'Tarjeta',
+        backendMethod: 'CARD',
+      },
+      paymentLabel: 'Tarjeta',
+      targetTotalCents: 18000,
+      defaultReference: shared.reference,
+    });
+    const printableItems = buildPrintableItems(cart, 10);
+
+    assert.deepEqual(shared.items, [
+      {
+        productId: 'p1',
+        quantity: 2,
+        customPriceCents: 10000,
+        discountPercentage: 10,
+      },
+    ]);
+    assert.equal(shared.reference, 'Tarjeta | Plan: 1 pago | Consumidor Final | Remito: R-1');
+    assert.equal(payments.backendPayments[0].amountCents, 18000);
+    assert.equal(payments.backendPayments[0].method, 'CARD');
+    assert.equal(printableItems[0].lineTotalPesos, 180);
+  });
+
   it('calcula correctamente subtotales, descuentos y recargos en carrito', () => {
     assert.equal(parseDiscountInput('-15'), 15);
     assert.equal(parseDiscountInput('+10'), -10);

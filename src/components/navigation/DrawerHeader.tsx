@@ -31,6 +31,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       <button
         type="button"
         onClick={onClose}
+        aria-label="Cerrar menú de navegación"
         className="p-1 rounded-md text-white/90 hover:bg-white/20 hover:text-white transition"
         title="Cerrar menú"
       >

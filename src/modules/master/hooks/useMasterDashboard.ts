@@ -8,6 +8,7 @@ import {
 } from '../../../utils/tenant-events';
 import { useAfipConfig } from './useAfipConfig';
 import { useMasterSecurity } from './useMasterSecurity';
+import { useMasterWebhooks } from './useMasterWebhooks';
 import { useMercadoPagoConfig } from './useMercadoPagoConfig';
 
 export function useMasterDashboard(token: string) {
@@ -27,6 +28,13 @@ export function useMasterDashboard(token: string) {
   const triggerReload = useCallback(() => reloadRef.current(), []);
 
   const security = useMasterSecurity({
+    token,
+    onReload: triggerReload,
+    setError,
+    setSuccess,
+  });
+
+  const webhooks = useMasterWebhooks({
     token,
     selectedCompanyId,
     onReload: triggerReload,
@@ -48,7 +56,8 @@ export function useMasterDashboard(token: string) {
     setSuccess,
   });
 
-  const { applySettings, setApiKeys, setWebhooks } = security;
+  const { applySettings, setApiKeys } = security;
+  const { setWebhooks } = webhooks;
   const { applyMpSettings, setMpTestResult } = mp;
   const { applyAfipSettings, setAfipTestResult } = afip;
 
@@ -215,6 +224,7 @@ export function useMasterDashboard(token: string) {
     handleRefresh,
     handleSelectCompanyForIntegrations,
     security,
+    webhooks,
     mp,
     afip,
   };

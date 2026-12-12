@@ -28,14 +28,21 @@ export const PosCustomerAutocomplete: React.FC<PosCustomerAutocompleteProps> = (
 }) => {
   return (
     <div className="space-y-1.5 sm:space-y-0 sm:flex sm:items-center gap-2 relative">
-      <label className="block sm:w-20 font-semibold text-slate-700 dark:text-slate-200">
+      <label
+        htmlFor="pos-customer-search"
+        className="block sm:w-20 font-semibold text-slate-700 dark:text-slate-200"
+      >
         Cliente:
       </label>
       <div className="flex flex-col sm:flex-row flex-1 gap-1.5">
         <div className="relative flex-1">
           <input
+            id="pos-customer-search"
+            name="customer-search"
             type="text"
             value={customerSearch}
+            autoComplete="off"
+            spellCheck={false}
             onFocus={() => setShowCustomerDropdown(true)}
             onBlur={() => {
               if (!customerSearch.trim()) {
@@ -47,7 +54,7 @@ export const PosCustomerAutocomplete: React.FC<PosCustomerAutocompleteProps> = (
               setSelectedCustomer(null);
               setShowCustomerDropdown(true);
             }}
-            placeholder="Buscar cliente por nombre, email, DNI o CUIT..."
+            placeholder="Buscar cliente por nombre, email, DNI o CUIT…"
             className="justi-input w-full font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 dark:border-slate-700"
           />
 

@@ -53,8 +53,8 @@ export const PosCartMobileList: React.FC<PosCartMobileListProps> = ({
                 <button
                   type="button"
                   onClick={() => onUpdateQuantity(item.product._id, 0)}
+                  aria-label={`Eliminar ${item.product.name} del carrito`}
                   className="shrink-0 rounded border border-red-300 bg-red-50 p-1.5 text-red-700 hover:bg-red-100"
-                  title="Eliminar artículo"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -70,6 +70,7 @@ export const PosCartMobileList: React.FC<PosCartMobileListProps> = ({
                     onClick={() =>
                       onUpdateQuantity(item.product._id, item.quantity - 1)
                     }
+                    aria-label={`Disminuir cantidad de ${item.product.name}`}
                     className="justi-btn-primary h-8 w-8 p-0"
                   >
                     <Minus className="h-3.5 w-3.5" />
@@ -82,6 +83,7 @@ export const PosCartMobileList: React.FC<PosCartMobileListProps> = ({
                     onClick={() =>
                       onUpdateQuantity(item.product._id, item.quantity + 1)
                     }
+                    aria-label={`Aumentar cantidad de ${item.product.name}`}
                     className="justi-btn-primary h-8 w-8 p-0"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -93,9 +95,12 @@ export const PosCartMobileList: React.FC<PosCartMobileListProps> = ({
                     Precio c/imp: $
                   </span>
                   <input
+                    name={`unit-price-${item.product._id}-mobile`}
                     type="number"
                     step="0.01"
                     min="0"
+                    autoComplete="off"
+                    aria-label={`Precio unitario de ${item.product.name}`}
                     value={unitPrice}
                     onChange={(e) => {
                       const val =
@@ -119,7 +124,7 @@ export const PosCartMobileList: React.FC<PosCartMobileListProps> = ({
 
               <div className="mt-1 flex items-center justify-between text-xs border-t border-slate-100 pt-1.5">
                 <div className="text-[11px] text-slate-500 font-mono">
-                  Neto: ${priceWithDesc.toFixed(2)} c/u
+                  Neto: ${formatPesos(priceWithDesc)} c/u
                 </div>
                 <div className="text-sm font-extrabold text-[#1B5E91]">
                   Subtotal: ${formatPesos(lineTotal)}

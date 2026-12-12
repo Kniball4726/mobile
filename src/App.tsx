@@ -109,7 +109,10 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#E8F2FC] dark:bg-slate-900 transition-colors duration-200">
+    <div className="min-h-screen w-full flex flex-col bg-[#F7FBFF] dark:bg-slate-900 transition-colors duration-200">
+      <a className="justi-skip-link" href="#app-main">
+        Saltar al contenido principal
+      </a>
       <JustiTopbar
         token={session.accessToken}
         user={session.user}
@@ -129,7 +132,7 @@ export const App: React.FC = () => {
         onLogout={onLogoutWithBranding}
       />
 
-      <main className="flex-1">
+      <main id="app-main" className="justi-main-content flex-1" tabIndex={-1}>
         <ErrorBoundary onResetHome={() => navigation.handleNavigate('BIENVENIDO')}>
           <AppScreenRouter
             session={session}

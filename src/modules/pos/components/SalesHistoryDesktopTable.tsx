@@ -19,6 +19,7 @@ interface SalesHistoryDesktopTableProps {
   sellerMap: Map<string, UserRecord>;
   user: UserProfile;
   activeRegisterOnly: boolean;
+  loading: boolean;
   canCancel?: boolean;
   cancellingId?: string | null;
   onCancelSale?: (sale: SaleRecord) => void;
@@ -29,6 +30,7 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
   sellerMap,
   user,
   activeRegisterOnly,
+  loading,
   canCancel = false,
   cancellingId = null,
   onCancelSale,
@@ -62,6 +64,19 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
       afipInvoice: sale.afipCreditNote ?? sale.afipInvoice ?? null,
     });
   };
+
+  if (loading) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="hidden md:block border border-[#80AED8] bg-white p-6 text-center text-xs text-slate-600"
+      >
+        Consultando ventas…
+      </div>
+    );
+  }
+
   return (
     <div className="hidden md:block border border-[#80AED8] bg-white overflow-x-auto">
       <div className="bg-[#4E8EC2] px-3 py-1.5 text-white flex items-center justify-between text-xs">
@@ -187,7 +202,9 @@ export const SalesHistoryDesktopTable: React.FC<SalesHistoryDesktopTableProps> =
                           className="px-2 py-1 rounded border border-red-400 text-red-700 hover:bg-red-50 font-bold text-[10px] inline-flex items-center gap-1 disabled:opacity-50"
                         >
                           <Ban className="h-3 w-3" />
-                          <span>{cancellingId === sale._id ? '...' : 'Anular'}</span>
+                          <span aria-live="polite">
+                            {cancellingId === sale._id ? 'Anulando…' : 'Anular'}
+                          </span>
                         </button>
                       )}
                     </div>

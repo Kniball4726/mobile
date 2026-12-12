@@ -83,7 +83,6 @@ export const BiSalesTrendChart: React.FC<BiSalesTrendChartProps> = ({ data }) =>
                   maxDaily > 0 ? (day.localesPesos / maxDaily) * (chartHeight - 20) : 0;
                 const carrerasHeight =
                   maxDaily > 0 ? (day.carrerasPesos / maxDaily) * (chartHeight - 20) : 0;
-                const totalHeight = localesHeight + carrerasHeight;
                 const isHovered = hoveredIndex === idx;
 
                 const localesY = chartHeight - localesHeight + 10;

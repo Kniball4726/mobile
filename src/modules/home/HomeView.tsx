@@ -42,9 +42,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-44px)] bg-[#F7FBFF] dark:bg-slate-900 pb-24 sm:pb-0 transition-colors">
-      <div className="justi-title-strip">
+      <h1 className="justi-title-strip">
         {isMaster ? 'Panel Master de Control' : 'Bienvenido'}
-      </div>
+      </h1>
 
       <div className="flex-1 p-3.5 sm:p-6">
         {isMaster ? (
@@ -62,15 +62,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('USUARIOS')}
-                className="h-36 rounded-lg border-2 border-[#9CC2E5] dark:border-slate-700 bg-gradient-to-b from-[#DCECFB] to-[#C7E0F8] dark:from-slate-800 dark:to-slate-900 p-4 flex flex-col items-center justify-center text-center shadow-md hover:from-[#CBE3FA] hover:to-[#B4D6F5] dark:hover:from-slate-700 dark:hover:to-slate-800 active:scale-[0.98] transition group"
+                className="flex min-h-36 flex-col items-start justify-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
               >
-                <div className="p-2.5 rounded-full bg-[#1B5E91] text-white mb-2 shadow group-hover:scale-105 transition">
+                <div className="rounded-lg bg-blue-50 p-2.5 text-[#1B5E91] dark:bg-slate-700 dark:text-sky-300">
                   <Users className="h-6 w-6" />
                 </div>
-                <span className="text-sm sm:text-base font-bold text-[#1B5E91] dark:text-sky-300 leading-snug">
+                <span className="text-sm font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-base">
                   Gestión de Usuarios
                 </span>
-                <span className="text-[11px] text-[#2D6DA3] dark:text-sky-400/80 mt-1">
+                <span className="text-sm text-slate-600 dark:text-slate-300">
                   Crear Administradores, Cajeros, CRM y asignar Sucursales
                 </span>
               </button>
@@ -78,15 +78,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('MASTER_CONTROL')}
-                className="h-36 rounded-lg border-2 border-red-300 dark:border-red-900 bg-gradient-to-b from-red-50 to-orange-100 dark:from-slate-800 dark:to-slate-900 p-4 flex flex-col items-center justify-center text-center shadow-md hover:from-red-100 hover:to-orange-200 dark:hover:from-slate-700 dark:hover:to-slate-800 active:scale-[0.98] transition group"
+                className="flex min-h-36 flex-col items-start justify-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
               >
-                <div className="p-2.5 rounded-full bg-red-600 text-white mb-2 shadow group-hover:scale-105 transition">
+                <div className="rounded-lg bg-amber-50 p-2.5 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                   <ShieldAlert className="h-6 w-6" />
                 </div>
-                <span className="text-sm sm:text-base font-bold text-red-900 dark:text-red-300 leading-snug">
+                <span className="text-sm font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-base">
                   Control Master
                 </span>
-                <span className="text-[11px] text-red-700 dark:text-red-400 mt-1">
+                <span className="text-sm text-slate-600 dark:text-slate-300">
                   Kill-Switch de Emergencia, Revocar Sesiones, API Keys &amp; Webhooks
                 </span>
               </button>
@@ -95,7 +95,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         ) : (
           <div className="space-y-4">
             {canSell && (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-white dark:bg-slate-800/80 border border-[#9CC2E5] dark:border-slate-700 shadow-xs">
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div>
                   <h2 className="text-xs sm:text-sm font-extrabold text-[#1B5E91] dark:text-sky-300 flex items-center gap-1.5">
                     <span>Hola, {user.fullName}</span>
@@ -128,7 +132,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {canSell && (
                 <>
                   <CajaControlCard
