@@ -16,6 +16,7 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { getNavPermissions } from './navigation.config';
 import { NavigationDrawer } from './NavigationDrawer';
 import { NetworkStatusBadge } from './NetworkStatusBadge';
+import { EnvironmentStatusBadge } from './EnvironmentStatusBadge';
 import { TenantSwitcher } from './TenantSwitcher';
 import { UserMenuDropdown } from './UserMenuDropdown';
 
@@ -138,6 +139,7 @@ export const JustiTopbar: React.FC<JustiTopbarProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {isMaster && <EnvironmentStatusBadge />}
             <NetworkStatusBadge
               user={user}
               isMaster={isMaster}

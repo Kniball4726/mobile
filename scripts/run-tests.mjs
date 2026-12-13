@@ -10,6 +10,7 @@ const outDir = resolve(rootDir, 'node_modules', '.cache', 'justi-tests');
 const testEntries = [
   resolve(rootDir, 'src', '__tests__', 'pos-and-offline.test.ts'),
   resolve(rootDir, 'src', '__tests__', 'master-company-picker.test.ts'),
+  resolve(rootDir, 'src', '__tests__', 'environment-indicator.test.ts'),
 ];
 
 mkdirSync(outDir, { recursive: true });
