@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MasterApi } from '../services/api/master.api';
 import { CompanyRecord } from '../types/domain.types';
-import {
-  getStoredCompanyId,
-  setActiveCompanyId,
-  subscribeCompanyChange,
-} from '../utils/tenant-events';
+import { getStoredCompanyId, setActiveCompanyId, subscribeCompanyChange } from '../utils/tenant-events';
+import { getErrorMessage } from '../utils/error-handler';
 
 interface UseMasterCompaniesOptions {
   token?: string;
@@ -22,17 +19,23 @@ export function useMasterCompanies({
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(() =>
     getStoredCompanyId(),
   );
+  const [loading, setLoading] = useState(enabled && Boolean(token));
+  const [error, setError] = useState<string | null>(null);
 
   const reloadCompanies = useCallback(async () => {
     if (!enabled || !token) return [];
     try {
+      setLoading(true);
+      setError(null);
       const data = await MasterApi.listCompanies(token);
       const list = Array.isArray(data) ? data : [];
       setCompanies(list);
       return list;
     } catch (err) {
-      console.warn('Error al cargar lista de empresas:', err);
+      setError(getErrorMessage(err, 'Error al cargar la lista de empresas.'));
       return [];
+    } finally {
+      setLoading(false);
     }
   }, [enabled, token]);
 
@@ -62,5 +65,7 @@ export function useMasterCompanies({
     setSelectedCompanyId,
     selectCompany,
     reloadCompanies,
+    loading,
+    error,
   };
 }

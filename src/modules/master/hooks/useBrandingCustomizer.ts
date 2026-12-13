@@ -17,6 +17,22 @@ export function useBrandingCustomizer(token: string) {
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    setCompanyName(branding.companyName);
+    setLegalName(branding.legalName);
+    setSlogan(branding.slogan);
+    setSelectedLogoUrl(branding.logoUrl);
+    setCustomLogoInput('');
+    setError(null);
+    setSuccess(null);
+  }, [
+    branding.companyId,
+    branding.companyName,
+    branding.legalName,
+    branding.slogan,
+    branding.logoUrl,
+  ]);
+
+  useEffect(() => {
     return () => {
       if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
     };

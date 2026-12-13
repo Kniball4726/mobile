@@ -4,6 +4,7 @@ import {
   FileText,
   PauseCircle,
   PlayCircle,
+  Settings2,
 } from 'lucide-react';
 import { CompanyRecord } from '../../../types/domain.types';
 
@@ -11,12 +12,14 @@ interface CompanyCardItemProps {
   company: CompanyRecord;
   onToggleStatus: (company: CompanyRecord) => void;
   onTogglePosPause?: (company: CompanyRecord) => void;
+  onConfigure: (company: CompanyRecord) => void;
 }
 
 export const CompanyCardItem: React.FC<CompanyCardItemProps> = ({
   company,
   onToggleStatus,
   onTogglePosPause,
+  onConfigure,
 }) => {
   const isActive = company.status === 'ACTIVE';
 
@@ -103,6 +106,16 @@ export const CompanyCardItem: React.FC<CompanyCardItemProps> = ({
         )}
 
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onConfigure(company)}
+            aria-label={`Configurar ${company.name}`}
+            className="text-xs font-semibold text-blue-600 dark:text-sky-400 hover:underline flex items-center gap-1 transition"
+          >
+            <Settings2 className="h-3.5 w-3.5" />
+            <span>Configurar</span>
+          </button>
+
           {onTogglePosPause && (
             <button
               type="button"

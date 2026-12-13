@@ -44,6 +44,11 @@ const MasterControlView = lazy(() =>
     default: m.MasterControlView,
   })),
 );
+const MasterCompanyPickerView = lazy(() =>
+  import('../../modules/master/MasterCompanyPickerView').then((m) => ({
+    default: m.MasterCompanyPickerView,
+  })),
+);
 const UsuariosView = lazy(() =>
   import('../../modules/users/UsuariosView').then((m) => ({
     default: m.UsuariosView,
@@ -140,6 +145,11 @@ export const AppScreenRouter: React.FC<AppScreenRouterProps> = ({
           <AdminDashboardView
             token={session.accessToken}
             user={session.user}
+            onNavigate={onNavigate}
+          />
+        ) : role === 'MASTER' ? (
+          <MasterCompanyPickerView
+            token={session.accessToken}
             onNavigate={onNavigate}
           />
         ) : (
