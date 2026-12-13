@@ -7,7 +7,8 @@ export type ActiveScreen =
   | 'PRODUCTOS'
   | 'INVENTARIO'
   | 'USUARIOS'
-  | 'MASTER_CONTROL';
+  | 'MASTER_CONTROL'
+  | 'MASTER_COMPANY_SETTINGS';
 
 export type TesoreriaTab =
   | 'CAJAS'

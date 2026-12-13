@@ -17,6 +17,7 @@ const VALID_SCREENS: readonly ActiveScreen[] = [
   'INVENTARIO',
   'USUARIOS',
   'MASTER_CONTROL',
+  'MASTER_COMPANY_SETTINGS',
 ];
 
 export function readScreenFromHash(): ActiveScreen {

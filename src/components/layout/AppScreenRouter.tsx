@@ -49,6 +49,11 @@ const MasterCompanyPickerView = lazy(() =>
     default: m.MasterCompanyPickerView,
   })),
 );
+const MasterCompanySettingsView = lazy(() =>
+  import('../../modules/master/MasterCompanySettingsView').then((m) => ({
+    default: m.MasterCompanySettingsView,
+  })),
+);
 const UsuariosView = lazy(() =>
   import('../../modules/users/UsuariosView').then((m) => ({
     default: m.UsuariosView,
@@ -251,6 +256,14 @@ export const AppScreenRouter: React.FC<AppScreenRouterProps> = ({
           token={session.accessToken}
           activeTab={masterTab}
           onChangeTab={onChangeMasterTab}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {activeScreen === 'MASTER_COMPANY_SETTINGS' && role === 'MASTER' && (
+        <MasterCompanySettingsView
+          token={session.accessToken}
+          onNavigate={onNavigate}
         />
       )}
     </Suspense>

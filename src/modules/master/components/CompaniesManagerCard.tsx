@@ -4,14 +4,15 @@ import { useCompaniesManager } from '../hooks/useCompaniesManager';
 import { CompanyCardItem } from './CompanyCardItem';
 import { CreateCompanyModal } from './CreateCompanyModal';
 import { MasterStatusAlerts } from './MasterStatusAlerts';
-import { setActiveCompanyId } from '../../../utils/tenant-events';
 
 interface CompaniesManagerCardProps {
   token: string;
+  onConfigureCompany: (companyId: string) => void;
 }
 
 export const CompaniesManagerCard: React.FC<CompaniesManagerCardProps> = ({
   token,
+  onConfigureCompany,
 }) => {
   const {
     companies,
@@ -94,7 +95,7 @@ export const CompaniesManagerCard: React.FC<CompaniesManagerCardProps> = ({
               onToggleStatus={handleToggleStatus}
               onTogglePosPause={handleTogglePosPause}
               onConfigure={(selectedCompany) =>
-                setActiveCompanyId(selectedCompany._id)
+                onConfigureCompany(selectedCompany._id)
               }
             />
           ))}

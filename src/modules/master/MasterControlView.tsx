@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { JustiFooter } from '../../components/JustiFooter';
-import { MasterTab } from '../../types/domain.types';
+import { ActiveScreen, MasterTab } from '../../types/domain.types';
+import { setActiveCompanyId } from '../../utils/tenant-events';
 import { AuditTab } from './components/AuditTab';
 import { CompaniesTab } from './components/CompaniesTab';
 import { IntegrationsTab } from './components/IntegrationsTab';
@@ -10,12 +11,14 @@ import { useMasterDashboard } from './hooks/useMasterDashboard';
 
 interface MasterControlViewProps {
   token: string;
+  onNavigate: (screen: ActiveScreen) => void;
   activeTab?: MasterTab;
   onChangeTab?: (tab: MasterTab) => void;
 }
 
 export const MasterControlView: React.FC<MasterControlViewProps> = ({
   token,
+  onNavigate,
   activeTab,
   onChangeTab,
 }) => {
@@ -66,7 +69,15 @@ export const MasterControlView: React.FC<MasterControlViewProps> = ({
         {success && <div className="justi-alert-success">{success}</div>}
 
         {/* 1. PESTAÑA: EMPRESAS & MARCA */}
-        {currentTab === 'EMPRESAS' && <CompaniesTab token={token} />}
+        {currentTab === 'EMPRESAS' && (
+          <CompaniesTab
+            token={token}
+            onConfigureCompany={(companyId) => {
+              setActiveCompanyId(companyId);
+              onNavigate('MASTER_COMPANY_SETTINGS');
+            }}
+          />
+        )}
 
         {/* 2. PESTAÑA: INTEGRACIONES EXTERNAS */}
         {currentTab === 'INTEGRACIONES' && (

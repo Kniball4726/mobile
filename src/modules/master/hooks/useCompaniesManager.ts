@@ -25,7 +25,7 @@ const INITIAL_FORM_VALUES: CreateCompanyFormValues = {
 
 export function useCompaniesManager(token: string) {
   const [companies, setCompanies] = useState<CompanyRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
